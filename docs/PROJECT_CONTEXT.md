@@ -12,7 +12,9 @@ Built and pushed: worker pipeline, safety gate, rubric, exits, learner, inbox ha
 | **Gmail (report + inbox)** | **BLOCKED: `GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD` blank.** Code written and tested against a fake IMAP server only. First report is due 15 Dec 13:30 UTC |
 | Vercel dashboard | project created and linked to the repo (root `web`); **`DATABASE_URL` env var must be added by the owner, then redeploy** |
 | Real paper cycle with an order | not yet run (needs Gemini key and an open market) |
-| Evals | see CHANGELOG for the latest honest result |
+| Evals | **57 passed, 0 failed** (22 safety + 35 pipeline/email), locally and in GitHub CI. They test the real code against a fake broker, a fake AI and a fake IMAP server; they do NOT prove the live Gemini, Gmail or order-fill paths |
+| GitHub Actions | manual dry run succeeded in the cloud (secrets, Python 3.11, Neon, Alpaca, news all work); scheduled runs are active |
+| Dashboard | https://anchorline-pilot.vercel.app opens without login (login protection turned off on this project); data pages show real data once `DATABASE_URL` is set in Vercel |
 
 ## Components map as built
 Scheduler (GitHub Actions) → Market data (Alpaca) · Inbox (Gmail IMAP) → Memory (Neon) · News sources → Filter (code) → AI analyst (Gemini Flash) → Safety gate (code) → Alpaca paper → Learner → Reporter (email + dashboard). Matches `components_map.png`; every box exists in code. See ARCHITECTURE.md.
