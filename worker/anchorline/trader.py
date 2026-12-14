@@ -148,7 +148,8 @@ def prefilter(conn, rules, now, notes):
             q(conn, "UPDATE news_events SET status='filtered', filter_reason=%s WHERE id=%s", (why, e["id"]))
         else:
             e["age_hours"] = rubric.age_hours(e["published_at"], now)
-            e["prio"] = e["trust_score"] * rubric.freshness_score(e["age_hours"], lim)
+            # Ordering only (never a buy/skip decision): spend the limited AI calls on items with substance first.
+            e["prio"] = e["trust_score"] * rubric.freshness_score(e["age_hours"], lim) * rubric.catalyst_hint(e["headline"], e["source"])
             cands.append(e)
     cands.sort(key=lambda x: -x["prio"])
     return cands
@@ -175,7 +176,8 @@ def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False):
         try:
             mc = market_context(alpaca, ev, cache)
         except AlpacaError as e:
-            notes.add(f"market data failed for {ev['ticker']}: {e}")
+            notes.add(f"market data failed for {ev['ticker']}: {str(e)[:90]}")
+            q(conn, "UPDATE news_events SET status='filtered', filter_reason=%s WHERE id=%s", ("no market data for this ticker (not tradable on Alpaca)", ev["id"]))
             continue
         liq = rubric.liquidity_score(mc["price"], mc["avg_vol"], rules["min_price"], rules["min_avg_volume"])
         is_held = ev["ticker"] in held

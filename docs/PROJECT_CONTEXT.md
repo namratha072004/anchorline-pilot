@@ -8,10 +8,10 @@ Built and pushed: worker pipeline, safety gate, rubric, exits, learner, inbox ha
 | Alpaca PAPER connection | verified: account ACTIVE, $100,000 cash (the account has 2x margin buying power; the code uses cash only) |
 | News ingestion | verified live: Alpaca news, SEC 8-K Atom, PR Newswire RSS, Fed RSS |
 | Dry run | ran end to end up to the AI call (158 items collected, 126 fresh single-stock events); stops there because no Gemini key |
-| **Gemini (AI judge)** | **BLOCKED: `GEMINI_API_KEY` in `.env` is blank. No trades can happen until `GEMINI_API_KEY_1` is set locally and as a GitHub secret.** Never exercised against the live API |
+| Gemini (AI judge) | **live**: key 1 works (model discovered live: `gemini-3.8-flash`), set as GitHub secret `GEMINI_API_KEY_1`. Keys 2 and 3 were rejected by Google as invalid (probably damaged when pasted) so only key 1 is used |
 | **Gmail (report + inbox)** | **BLOCKED: `GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD` blank.** Code written and tested against a fake IMAP server only. First report is due 15 Dec 13:30 UTC |
 | Vercel dashboard | project created and linked to the repo (root `web`); **`DATABASE_URL` env var must be added by the owner, then redeploy** |
-| Real paper cycle with an order | not yet run (needs Gemini key and an open market) |
+| Real paper cycles | 2 real `trade` cycles ran on 14 Dec with the live AI: 12 events judged, all skipped (analyst ratings, bare 8-K headers, wrong-ticker matches). No order yet; the bar was not lowered |
 | Evals | **57 passed, 0 failed** (22 safety + 35 pipeline/email), locally and in GitHub CI. They test the real code against a fake broker, a fake AI and a fake IMAP server; they do NOT prove the live Gemini, Gmail or order-fill paths |
 | GitHub Actions | manual dry run succeeded in the cloud (secrets, Python 3.11, Neon, Alpaca, news all work); scheduled runs are active |
 | Dashboard | https://anchorline-pilot.vercel.app opens without login (login protection turned off on this project); data pages show real data once `DATABASE_URL` is set in Vercel |
@@ -41,5 +41,5 @@ Not applicable (internal tool).
 
 ## Session handoff
 - Repo: github.com/namratha072004/anchorline-pilot (private). Neon project `anchorline-pilot` (aws-us-east-1). Vercel project `anchorline-pilot` (root `web`).
-- Next steps, in order: (1) put a Gemini key in `.env` and GitHub secret `GEMINI_API_KEY_1`; (2) run `cd worker && python -m anchorline.run dryrun --force` then a real `trade` run while the market is open; (3) fix Gmail (app password) and send the first report; (4) add `DATABASE_URL` to Vercel and redeploy; (5) send a test email from squad_1 and confirm "Applied:" in the next report; (6) final sync.
+- Next steps, in order: (1) replace the invalid Gemini keys 2 and 3 if wanted; (2) watch the scheduled `trade` runs place the first order; (3) fix Gmail (app password) and send the first report; (4) add `DATABASE_URL` to Vercel and redeploy; (5) send a test email from squad_1 and confirm "Applied:" in the next report; (6) final sync.
 - Local `.env` was copied from `~/Desktop/anchorline.env` (the file was not in the project folder).

@@ -71,6 +71,19 @@ def age_hours(published_at, now=None):
     return (now - published_at).total_seconds() / 3600
 
 
+STRONG_WORDS = ("raises guidance", "raised guidance", "raises full-year", "guidance", "beats", "exceeds", "record revenue", "record quarter", "fda approv", "approval", "approved",
+                "acquire", "acquisition", "merger", "to be acquired", "definitive agreement", "contract", "award", "partnership", "buyback", "repurchase", "upgrade", "positive results",
+                "phase 3", "topline", "breakthrough", "dividend increase", "special dividend", "settlement")
+
+
+def catalyst_hint(headline, source):
+    """Cheap code-side ordering hint (NOT a decision): 3x for headlines with concrete catalyst words, 0.3x for bare SEC item headers."""
+    h = (headline or "").lower()
+    if any(w in h for w in STRONG_WORDS):
+        return 3.0
+    return 0.3 if source.startswith("SEC") else 1.0
+
+
 # ---- Rubric 2: exits (code-enforced, not AI)
 def exit_decision(entry_price, price, trading_days_elapsed, due_date_reached, rules):
     """Return (should_sell, reason). Order: time, stop-loss, take-profit."""

@@ -11,3 +11,9 @@
 - Cloud dry run on Actions OK. Dashboard checked in light and dark. Vercel deployment protection turned off for this project so the link opens without login.
 - Added a cap of 40 market-data lookups per run so one run cannot exceed the Actions time limit.
 - Still blocked: Gemini key, Gmail credentials, Vercel `DATABASE_URL` (see PROJECT_CONTEXT Status).
+
+## 2026-12-14: live AI
+- Gemini key 1 set (local + GitHub secret). Live model discovery picked `gemini-3.8-flash`. Keys 2 and 3 invalid (HTTP 401).
+- Two real trade cycles: 12 events judged, 0 bought (all correctly skipped). `ai_calls` logs tokens and key slot.
+- **Change:** AI-call ordering now boosts items with concrete catalyst words and demotes bare SEC 8-K headers (`rubric.catalyst_hint`). Why: the first cycle spent all 6 calls on content-free 8-Ks that could never pass. Ordering only; the buy threshold and every other rule are unchanged.
+- **Change:** events for tickers Alpaca has no data on are marked filtered instead of being retried every run.
