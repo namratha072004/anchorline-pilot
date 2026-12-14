@@ -1,0 +1,15 @@
+name: evals
+on: [push, pull_request]
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ALPACA_TRADING_BASE_URL: https://paper-api.alpaca.markets
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: worker/requirements.txt }
+      - run: pip install -r worker/requirements.txt
+      - run: python -m pytest evals -v

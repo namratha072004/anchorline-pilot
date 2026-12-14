@@ -1,0 +1,56 @@
+name: pilot
+# Cron is UTC. US is on EST in December: open 14:30 UTC, close 21:00 UTC. Cron can start late; code never assumes exact timing.
+on:
+  schedule:
+    - cron: "0 13 * * 1-5"        # collect (pre-open news + inbox)
+    - cron: "30 13 * * 1-5"       # evening report (7:00 pm IST)
+    - cron: "30 14 * * 1-5"       # trading loop, every 30 min 14:30-20:30
+    - cron: "0,30 15-20 * * 1-5"
+    - cron: "45 20 * * 1-5"       # closing check: force time exits
+    - cron: "20 21 * * 1-5"       # learner + snapshot
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "collect | trade | close | learn | report | dryrun"
+        required: true
+        default: dryrun
+concurrency:
+  group: pilot-run
+  cancel-in-progress: false       # never kill a run that may be mid-order; the next one queues
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      ALPACA_TRADING_BASE_URL: https://paper-api.alpaca.markets
+      ALPACA_DATA_BASE_URL: https://data.alpaca.markets
+      GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: worker/requirements.txt }
+      - run: pip install -r worker/requirements.txt
+      - name: Pick job from the cron that fired
+        id: job
+        run: |
+          S="${{ github.event.schedule }}"
+          case "$S" in
+            "0 13 * * 1-5") J=collect;;
+            "30 13 * * 1-5") J=report;;
+            "45 20 * * 1-5") J=close;;
+            "20 21 * * 1-5") J=learn;;
+            "") J="${{ github.event.inputs.job }}";;
+            *) J=trade;;
+          esac
+          echo "job=$J" >> "$GITHUB_OUTPUT"
+      - name: Run
+        working-directory: worker
+        run: python -m anchorline.run ${{ steps.job.outputs.job }}

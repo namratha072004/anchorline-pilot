@@ -1,0 +1,159 @@
+{
+ "programme": "MESA PGP - AI and its Applications",
+ "title": "End-term Build - Components Map",
+ "caption": "Anchorline Capital: the News-Driven Paper-Trading Pilot (draft)",
+ "actors": [
+  {
+   "name": "Scheduler",
+   "role": "Clock",
+   "stage": "Trigger",
+   "lines": [
+    "Starts every run: before",
+    "US open, then every",
+    "30 min in session"
+   ]
+  },
+  {
+   "name": "Market data",
+   "role": "Alpaca prices",
+   "stage": "Context",
+   "lines": [
+    "Live price and volume:",
+    "is it priced in yet,",
+    "is it liquid?"
+   ]
+  },
+  {
+   "name": "Inbox",
+   "role": "Karthik emails",
+   "stage": "Input",
+   "lines": [
+    "Reads mail from",
+    "squad_1 only; ignores",
+    "other senders"
+   ]
+  },
+  {
+   "name": "Memory",
+   "role": "Database",
+   "stage": "Context",
+   "lines": [
+    "Rules, source trust,",
+    "open trades, cash,",
+    "daily AI cost"
+   ]
+  },
+  {
+   "name": "News sources",
+   "role": "Public feeds",
+   "stage": "Input",
+   "lines": [
+    "SEC filings, company",
+    "press, Alpaca news;",
+    "stores link + time"
+   ]
+  },
+  {
+   "name": "Filter",
+   "role": "Code",
+   "stage": "Processing",
+   "lines": [
+    "Drop old and duplicate",
+    "news; weight by",
+    "source trust"
+   ]
+  },
+  {
+   "name": "AI analyst",
+   "role": "LLM",
+   "stage": "AI",
+   "lines": [
+    "Buy / skip / sell",
+    "for one news event;",
+    "writes reason + link"
+   ]
+  },
+  {
+   "name": "Safety gate",
+   "role": "Hard rules, no human awake",
+   "stage": "Output",
+   "lines": [
+    "Max 10% per stock,",
+    "cash never below 0,",
+    "paper account only"
+   ],
+   "gate": true
+  },
+  {
+   "name": "Alpaca paper",
+   "role": "Broker",
+   "stage": "Output",
+   "lines": [
+    "Places order; sells",
+    "by trading day 3"
+   ]
+  },
+  {
+   "name": "Learner",
+   "role": "After a trade closes",
+   "stage": "Processing",
+   "lines": [
+    "Win or loss moves the",
+    "source's trust score",
+    "up or down"
+   ]
+  },
+  {
+   "name": "Reporter",
+   "role": "Email + dashboard",
+   "stage": "Output",
+   "lines": [
+    "Evening email (even if",
+    "quiet); 3 dashboards;",
+    "daily cost"
+   ]
+  }
+ ],
+ "arrows": [
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   4,
+   5
+  ],
+  [
+   5,
+   6
+  ],
+  [
+   6,
+   7
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   8,
+   9
+  ],
+  [
+   9,
+   10
+  ]
+ ]
+}

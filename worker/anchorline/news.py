@@ -1,0 +1,173 @@
+"""News ingestion. Official APIs/feeds only, NO page scraping.
+Sources: Alpaca news API, SEC EDGAR current-8-K Atom feed, PR Newswire RSS, Federal Reserve RSS."""
+from __future__ import annotations
+import hashlib
+import html
+import re
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+import requests
+from .config import env
+from .db import q, one
+
+# name, kind, tier, starting trust (Rubric 3)
+SOURCES = [
+    ("SEC EDGAR 8-K", "sec", "SEC filing", 0.9),
+    ("Company press release", "press", "company press release", 0.8),
+    ("PR Newswire", "newswire", "newswire", 0.6),
+    ("Alpaca news", "feed", "other feed", 0.4),
+    ("Federal Reserve", "macro", "official macro release", 0.8),
+]
+# 8-K items that can plausibly move one stock. Others (5.07 vote results, 9.01 exhibits alone...) are dropped.
+SEC_ITEMS = {"1.01": "material agreement", "2.01": "acquisition/disposal completed", "2.02": "results of operations (earnings)",
+             "5.02": "executive change", "7.01": "Reg FD disclosure", "8.01": "other material event", "1.02": "agreement terminated",
+             "3.01": "delisting notice", "4.02": "non-reliance on financials"}
+PRN = "https://www.prnewswire.com/rss/news-releases-list.rss"
+FED = "https://www.federalreserve.gov/feeds/press_all.xml"
+SEC_ATOM = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=100&output=atom"
+SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
+TICKER_RE = re.compile(r"\((?:NASDAQ|NYSE|NYSE American|NYSE Arca|Nasdaq)\s*[:\-]\s*([A-Z]{1,5})\)")
+UA = lambda: {"User-Agent": env("SEC_USER_AGENT", "AnchorlinePilot learning-exercise")}
+
+
+def seed_sources(conn):
+    for name, kind, tier, trust in SOURCES:
+        q(conn, "INSERT INTO sources (name, kind, tier, trust_score) VALUES (%s,%s,%s,%s) ON CONFLICT (name) DO NOTHING", (name, kind, tier, trust))
+
+
+def norm_hash(*parts):
+    return hashlib.sha256("|".join(p.strip().lower() for p in parts).encode()).hexdigest()
+
+
+_STOP = set("the a an of and to in for on at by with as is are from its it new announces announce reports report today inc corp co ltd plc llc company group holdings".split())
+
+
+def story_tokens(headline):
+    return {w for w in re.findall(r"[a-z0-9]+", headline.lower()) if w not in _STOP and len(w) > 2}
+
+
+def same_story(a, b, threshold=0.6):
+    """Jaccard similarity of significant words. Same ticker is checked by the caller."""
+    ta, tb = story_tokens(a), story_tokens(b)
+    if not ta or not tb:
+        return False
+    return len(ta & tb) / len(ta | tb) >= threshold
+
+
+def _get(url, session, **kw):
+    r = session.get(url, headers=UA(), timeout=25, **kw)
+    r.raise_for_status()
+    return r
+
+
+def fetch_alpaca(alpaca):
+    out = []
+    for n in alpaca.news(50):
+        syms = n.get("symbols") or []
+        if len(syms) != 1:      # ambiguous or market-wide: not tradable as a single-stock event
+            continue
+        out.append(dict(source="Alpaca news", ticker=syms[0], headline=n.get("headline", ""), url=n.get("url") or f"https://data.alpaca.markets/v1beta1/news#{n.get('id')}",
+                        published_at=_dt(n.get("created_at")), summary=n.get("summary", "")))
+    return out
+
+
+def fetch_sec(session):
+    cik_map = {}
+    try:
+        for v in _get(SEC_TICKERS, session).json().values():
+            cik_map[int(v["cik_str"])] = v["ticker"]
+    except Exception:
+        return []
+    root = ET.fromstring(_get(SEC_ATOM, session).content)
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    out = []
+    for e in root.findall("a:entry", ns):
+        title = e.findtext("a:title", "", ns)
+        m = re.search(r"\((\d{10})\)", title)
+        if not m or int(m.group(1)) not in cik_map:
+            continue
+        summary = html.unescape(e.findtext("a:summary", "", ns))
+        items = re.findall(r"Item (\d\.\d\d)", summary)
+        keep = [i for i in items if i in SEC_ITEMS]
+        if not keep:
+            continue
+        link = e.find("a:link", ns).get("href")
+        name = re.sub(r"^\S+ - ", "", title).split(" (")[0]
+        desc = "; ".join(f"Item {i}: {SEC_ITEMS[i]}" for i in keep)
+        out.append(dict(source="SEC EDGAR 8-K", ticker=cik_map[int(m.group(1))], headline=f"{name} files 8-K ({desc})", url=link,
+                        published_at=_dt(e.findtext("a:updated", "", ns)), summary=""))
+    return out
+
+
+def fetch_rss(url, source, session, want_ticker=True):
+    root = ET.fromstring(_get(url, session).content)
+    out = []
+    for it in root.iter("item"):
+        title = html.unescape((it.findtext("title") or "").strip())
+        desc = re.sub(r"<[^>]+>", " ", html.unescape(it.findtext("description") or ""))[:600]
+        m = TICKER_RE.search(title + " " + desc)
+        ticker = m.group(1) if m else None
+        if want_ticker and not ticker:
+            continue
+        out.append(dict(source=source, ticker=ticker, headline=title, url=(it.findtext("link") or "").strip(),
+                        published_at=_dt(it.findtext("pubDate")), summary=desc))
+    return out
+
+
+def _dt(s):
+    if not s:
+        return None
+    try:
+        d = parsedate_to_datetime(s)
+    except (TypeError, ValueError):
+        try:
+            d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def collect(alpaca, session=None):
+    """Fetch every source; one failing source never stops the others. Returns (items, errors)."""
+    session = session or requests.Session()
+    items, errors = [], []
+    for name, fn in (("Alpaca news", lambda: fetch_alpaca(alpaca)), ("SEC EDGAR 8-K", lambda: fetch_sec(session)),
+                     ("PR Newswire", lambda: fetch_rss(PRN, "PR Newswire", session)),
+                     ("Federal Reserve", lambda: fetch_rss(FED, "Federal Reserve", session, want_ticker=False))):
+        try:
+            items += fn()
+        except Exception as e:
+            errors.append(f"{name}: {type(e).__name__}: {str(e)[:120]}")
+    return items, errors
+
+
+def store(conn, items):
+    """Insert new events. Returns list of newly inserted event rows (dict). Duplicate stories are marked, not judged."""
+    src = {r["name"]: r["id"] for r in q(conn, "SELECT id, name FROM sources")}
+    known = {r["raw_hash"] for r in q(conn, "SELECT raw_hash FROM news_events WHERE seen_at > now() - interval '4 days'")}
+    recent = {}
+    for r in q(conn, "SELECT id, ticker, headline FROM news_events WHERE ticker IS NOT NULL AND seen_at > now() - interval '30 hours' AND status <> 'duplicate'"):
+        recent.setdefault(r["ticker"], []).append((r["id"], r["headline"]))
+    new = []
+    for it in items:
+        if not it["headline"] or not it["url"]:
+            continue
+        h = norm_hash(it["source"], it["url"] or it["headline"])
+        if h in known:
+            continue
+        known.add(h)
+        status, reason = "new", None
+        if it["ticker"]:
+            for oid, oh in recent.get(it["ticker"], []):
+                if same_story(it["headline"], oh):     # same story from another source: judged once
+                    status, reason = "duplicate", f"same story as event {oid}"
+                    break
+        row = one(conn, """INSERT INTO news_events (source_id, ticker, headline, url, published_at, raw_hash, story_key, status, filter_reason)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (raw_hash) DO NOTHING RETURNING id""",
+                  (src[it["source"]], it["ticker"], it["headline"][:500], it["url"], it["published_at"], h, it["ticker"], status, reason))
+        if row and it["ticker"]:
+            recent.setdefault(it["ticker"], []).append((row["id"], it["headline"]))
+        if row and status == "new":
+            new.append(dict(it, id=row["id"], source_id=src[it["source"]]))
+    return new
