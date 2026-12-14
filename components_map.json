@@ -1,16 +1,16 @@
 {
  "programme": "MESA PGP - AI and its Applications",
  "title": "End-term Build - Components Map",
- "caption": "Anchorline Capital: the News-Driven Paper-Trading Pilot (draft)",
+ "caption": "Anchorline Capital: the News-Driven Paper-Trading Pilot (as built, 14 Dec 2026)",
  "actors": [
   {
    "name": "Scheduler",
    "role": "Clock",
    "stage": "Trigger",
    "lines": [
-    "Starts every run: before",
-    "US open, then every",
-    "30 min in session"
+    "GitHub Actions cron: collect",
+    "13:00 UTC, report 13:30, trade",
+    "every 30 min, close, learn"
    ]
   },
   {
@@ -18,9 +18,9 @@
    "role": "Alpaca prices",
    "stage": "Context",
    "lines": [
-    "Live price and volume:",
-    "is it priced in yet,",
-    "is it liquid?"
+    "Alpaca price + volume:",
+    "not-priced-in and",
+    "liquidity scores (code)"
    ]
   },
   {
@@ -28,9 +28,9 @@
    "role": "Karthik emails",
    "stage": "Input",
    "lines": [
-    "Reads mail from",
-    "squad_1 only; ignores",
-    "other senders"
+    "Gmail IMAP read-only;",
+    "squad_1 + DKIM/SPF pass",
+    "only; others: headers only"
    ]
   },
   {
@@ -38,9 +38,9 @@
    "role": "Database",
    "stage": "Context",
    "lines": [
-    "Rules, source trust,",
-    "open trades, cash,",
-    "daily AI cost"
+    "Neon: rules, trust, trades,",
+    "emails, runs, AI calls",
+    "(cost + burn meter)"
    ]
   },
   {
@@ -48,9 +48,9 @@
    "role": "Public feeds",
    "stage": "Input",
    "lines": [
-    "SEC filings, company",
-    "press, Alpaca news;",
-    "stores link + time"
+    "Alpaca news, SEC 8-K,",
+    "PR Newswire, Fed RSS;",
+    "no scraping; link + time"
    ]
   },
   {
@@ -58,9 +58,9 @@
    "role": "Code",
    "stage": "Processing",
    "lines": [
-    "Drop old and duplicate",
-    "news; weight by",
-    "source trust"
+    "Code: drop old, duplicate,",
+    "illiquid; rank by trust",
+    "x freshness"
    ]
   },
   {
@@ -68,9 +68,9 @@
    "role": "LLM",
    "stage": "AI",
    "lines": [
-    "Buy / skip / sell",
-    "for one news event;",
-    "writes reason + link"
+    "Gemini Flash: catalyst +",
+    "surprise, JSON only,",
+    "one event at a time"
    ]
   },
   {
@@ -78,9 +78,9 @@
    "role": "Hard rules, no human awake",
    "stage": "Output",
    "lines": [
-    "Max 10% per stock,",
-    "cash never below 0,",
-    "paper account only"
+    "Paper URL, 10% cap, cash,",
+    "reason + link, kill switches,",
+    "stops/time exits in code"
    ],
    "gate": true
   },
@@ -89,8 +89,9 @@
    "role": "Broker",
    "stage": "Output",
    "lines": [
-    "Places order; sells",
-    "by trading day 3"
+    "Market orders; exits at",
+    "stop -3%, +4%, or",
+    "trading day 3"
    ]
   },
   {
@@ -98,9 +99,9 @@
    "role": "After a trade closes",
    "stage": "Processing",
    "lines": [
-    "Win or loss moves the",
-    "source's trust score",
-    "up or down"
+    "Closed pnl moves the",
+    "source's trust (20% step,",
+    "floor 0.2)"
    ]
   },
   {
@@ -108,9 +109,9 @@
    "role": "Email + dashboard",
    "stage": "Output",
    "lines": [
-    "Evening email (even if",
-    "quiet); 3 dashboards;",
-    "daily cost"
+    "Evening email (also quiet",
+    "days); 3 dashboard pages;",
+    "daily AI cost"
    ]
   }
  ],

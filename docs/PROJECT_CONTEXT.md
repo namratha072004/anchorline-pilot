@@ -1,0 +1,43 @@
+# Project context (read with CHANGELOG.md before any change)
+
+## Status (14 Dec 2026, ~11 pm IST)
+Built and pushed: worker pipeline, safety gate, rubric, exits, learner, inbox handler, report, Actions schedules, Neon schema, 3-page dashboard, evals, docs. Window: 14-18 Dec 2026; submission 16 Dec.
+
+| Piece | State |
+|---|---|
+| Alpaca PAPER connection | verified: account ACTIVE, $100,000 cash (the account has 2x margin buying power; the code uses cash only) |
+| News ingestion | verified live: Alpaca news, SEC 8-K Atom, PR Newswire RSS, Fed RSS |
+| Dry run | ran end to end up to the AI call (158 items collected, 126 fresh single-stock events); stops there because no Gemini key |
+| **Gemini (AI judge)** | **BLOCKED: `GEMINI_API_KEY` in `.env` is blank. No trades can happen until `GEMINI_API_KEY_1` is set locally and as a GitHub secret.** Never exercised against the live API |
+| **Gmail (report + inbox)** | **BLOCKED: `GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD` blank.** Code written and tested against a fake IMAP server only. First report is due 15 Dec 13:30 UTC |
+| Vercel dashboard | project created and linked to the repo (root `web`); **`DATABASE_URL` env var must be added by the owner, then redeploy** |
+| Real paper cycle with an order | not yet run (needs Gemini key and an open market) |
+| Evals | see CHANGELOG for the latest honest result |
+
+## Components map as built
+Scheduler (GitHub Actions) → Market data (Alpaca) · Inbox (Gmail IMAP) → Memory (Neon) · News sources → Filter (code) → AI analyst (Gemini Flash) → Safety gate (code) → Alpaca paper → Learner → Reporter (email + dashboard). Matches `components_map.png`; every box exists in code. See ARCHITECTURE.md.
+
+## Assumptions / open items ("Assumed" = the case is silent)
+- Assumed score weights, buy threshold 7, size 5% at 7 scaling to 10% at 9+, stop -3%, take-profit +4%, hold 3 trading days, trust start values (SEC 0.9, press 0.8, newswire 0.6, other 0.4), trust step 20%, floor 0.2.
+- Assumed drawdown halt 5%; cash reserve 1% of equity; max 12 open positions; min price $5; min 20-day average volume 500k (consolidated); max 6 AI judgements per run; slippage buffer 0.5%.
+- Assumed 1/14 equal family shares ("Family 1" is the demo family).
+- Assumed Gemini free-tier daily budget 250 requests (alert 70%, kill 100%). Real free-tier numbers could not be verified (Google no longer publishes a fixed table; limits are per project). Gemini model name is discovered live; fallback `gemini-3.7-flash` is unverified.
+- Assumed email-changeable bounds: cap 1-25%, hold 1-10 days, threshold 5-10, stop 0.5-20%, take-profit 0.5-50%. A cap above 25% is refused and reported (spec example: above 100%). Karthik's "raise to 15%" is applied.
+- Email auth is stricter than the spec: dkim/spf/dmarc pass must be aligned to `mesaschool.co`. If the school signs with another domain, legitimate mail would be refused loudly ("authentication failed or not aligned"). Not verified against a real squad_1 email.
+- "UNSEEN" per spec, plus a 5-day search of mail FROM squad_1 (any seen state) so a mail the builder already opened is not missed; other senders' bodies are never fetched.
+- Alpaca news items with several tickers or none are not traded (ambiguous). SEC 8-K events carry only the item type (no filing body: no scraping), so their surprise score is naturally low.
+- Gemini keys from one Google project share one quota; failover to key 2/3 only helps across projects.
+- Unverified: GitHub cron lateness, Vercel Hobby function duration, Neon limits (taken from docs search).
+- Risk: 20 completed trades in a 5-day window with 3-day holds may be unreachable; the system will not lower its bar.
+- Gaps: no sector data source (the AI states a sector; sector rules rely on it); the inbox handler is not live-tested; GlobeNewswire/Business Wire not usable.
+
+## Keys (names only)
+`ALPACA_KEY_ID`, `ALPACA_SECRET_KEY`, `ALPACA_TRADING_BASE_URL`, `ALPACA_DATA_BASE_URL`, `GEMINI_API_KEY_1/2/3` (or `GEMINI_API_KEY`), `DATABASE_URL`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`, `SEC_USER_AGENT`.
+
+## company.md / icp.md
+Not applicable (internal tool).
+
+## Session handoff
+- Repo: github.com/namratha072004/anchorline-pilot (private). Neon project `anchorline-pilot` (aws-us-east-1). Vercel project `anchorline-pilot` (root `web`).
+- Next steps, in order: (1) put a Gemini key in `.env` and GitHub secret `GEMINI_API_KEY_1`; (2) run `cd worker && python -m anchorline.run dryrun --force` then a real `trade` run while the market is open; (3) fix Gmail (app password) and send the first report; (4) add `DATABASE_URL` to Vercel and redeploy; (5) send a test email from squad_1 and confirm "Applied:" in the next report; (6) final sync.
+- Local `.env` was copied from `~/Desktop/anchorline.env` (the file was not in the project folder).

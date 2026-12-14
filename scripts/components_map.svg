@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1770" height="1824" font-family="Inter,Helvetica,Arial,sans-serif">
+<rect width="1770" height="1824" fill="#fff"/>
+<text x="34" y="48" font-size="18" fill="#667" >MESA PGP - AI and its Applications</text>
+<text x="34" y="88" font-size="32" font-weight="700" fill="#14181f">End-term Build - Components Map</text>
+<text x="34" y="122" font-size="20" font-weight="700" fill="#14181f">Anchorline Capital: the News-Driven Paper-Trading Pilot (as built, 14 Dec 2026)</text>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#667085"/></marker></defs>
+<rect x="16" y="150" width="1738" height="58" fill="#1f2a3d"/>
+<text x="134.0" y="186" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Actor</text>
+<text x="378.5" y="186" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Trigger</text>
+<text x="631.5" y="186" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Input</text>
+<text x="884.5" y="186" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Context</text>
+<text x="1137.5" y="186" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Processing</text>
+<text x="1390.5" y="186" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">AI</text>
+<text x="1643.5" y="186" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Output</text>
+<rect x="16" y="208" width="1738" height="146" fill="#ecefff"/>
+<rect x="16" y="208" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="279.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Scheduler</text>
+<text x="134.0" y="307.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Clock</text>
+<rect x="268.5" y="227.0" width="220" height="108" rx="10" fill="#e0e3ff" stroke="#6d5be0" stroke-width="3"/>
+<text x="378.5" y="261.0" font-size="15" fill="#14181f" text-anchor="middle">GitHub Actions cron: collect</text>
+<text x="378.5" y="282.0" font-size="15" fill="#14181f" text-anchor="middle">13:00 UTC, report 13:30, trade</text>
+<text x="378.5" y="303.0" font-size="15" fill="#14181f" text-anchor="middle">every 30 min, close, learn</text>
+<rect x="16" y="354" width="1738" height="146" fill="#eaf3ff"/>
+<rect x="16" y="354" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="425.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Market data</text>
+<text x="134.0" y="453.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Alpaca prices</text>
+<rect x="774.5" y="373.0" width="220" height="108" rx="10" fill="#dbe8ff" stroke="#2f6fe0" stroke-width="3"/>
+<text x="884.5" y="407.0" font-size="15" fill="#14181f" text-anchor="middle">Alpaca price + volume:</text>
+<text x="884.5" y="428.0" font-size="15" fill="#14181f" text-anchor="middle">not-priced-in and</text>
+<text x="884.5" y="449.0" font-size="15" fill="#14181f" text-anchor="middle">liquidity scores (code)</text>
+<rect x="16" y="500" width="1738" height="146" fill="#fdf9e4"/>
+<rect x="16" y="500" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="571.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Inbox</text>
+<text x="134.0" y="599.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Karthik emails</text>
+<rect x="521.5" y="519.0" width="220" height="108" rx="10" fill="#fff1b8" stroke="#e0a516" stroke-width="3"/>
+<text x="631.5" y="553.0" font-size="15" fill="#14181f" text-anchor="middle">Gmail IMAP read-only;</text>
+<text x="631.5" y="574.0" font-size="15" fill="#14181f" text-anchor="middle">squad_1 + DKIM/SPF pass</text>
+<text x="631.5" y="595.0" font-size="15" fill="#14181f" text-anchor="middle">only; others: headers only</text>
+<rect x="16" y="646" width="1738" height="146" fill="#e8f7ee"/>
+<rect x="16" y="646" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="717.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Memory</text>
+<text x="134.0" y="745.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Database</text>
+<rect x="774.5" y="665.0" width="220" height="108" rx="10" fill="#d9f5e4" stroke="#1fa463" stroke-width="3"/>
+<text x="884.5" y="699.0" font-size="15" fill="#14181f" text-anchor="middle">Neon: rules, trust, trades,</text>
+<text x="884.5" y="720.0" font-size="15" fill="#14181f" text-anchor="middle">emails, runs, AI calls</text>
+<text x="884.5" y="741.0" font-size="15" fill="#14181f" text-anchor="middle">(cost + burn meter)</text>
+<rect x="16" y="792" width="1738" height="146" fill="#faeef5"/>
+<rect x="16" y="792" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="863.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">News sources</text>
+<text x="134.0" y="891.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Public feeds</text>
+<rect x="521.5" y="811.0" width="220" height="108" rx="10" fill="#fce1ee" stroke="#d6368b" stroke-width="3"/>
+<text x="631.5" y="845.0" font-size="15" fill="#14181f" text-anchor="middle">Alpaca news, SEC 8-K,</text>
+<text x="631.5" y="866.0" font-size="15" fill="#14181f" text-anchor="middle">PR Newswire, Fed RSS;</text>
+<text x="631.5" y="887.0" font-size="15" fill="#14181f" text-anchor="middle">no scraping; link + time</text>
+<rect x="16" y="938" width="1738" height="146" fill="#fff6e5"/>
+<rect x="16" y="938" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="1009.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Filter</text>
+<text x="134.0" y="1037.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Code</text>
+<rect x="1027.5" y="957.0" width="220" height="108" rx="10" fill="#ffefdd" stroke="#e8731a" stroke-width="3"/>
+<text x="1137.5" y="991.0" font-size="15" fill="#14181f" text-anchor="middle">Code: drop old, duplicate,</text>
+<text x="1137.5" y="1012.0" font-size="15" fill="#14181f" text-anchor="middle">illiquid; rank by trust</text>
+<text x="1137.5" y="1033.0" font-size="15" fill="#14181f" text-anchor="middle">x freshness</text>
+<rect x="16" y="1084" width="1738" height="146" fill="#eeebfa"/>
+<rect x="16" y="1084" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="1155.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">AI analyst</text>
+<text x="134.0" y="1183.0" fill="#9aa7bd" font-size="16" text-anchor="middle">LLM</text>
+<rect x="1280.5" y="1103.0" width="220" height="108" rx="10" fill="#e6defa" stroke="#7b5bd1" stroke-width="3"/>
+<text x="1390.5" y="1137.0" font-size="15" fill="#14181f" text-anchor="middle">Gemini Flash: catalyst +</text>
+<text x="1390.5" y="1158.0" font-size="15" fill="#14181f" text-anchor="middle">surprise, JSON only,</text>
+<text x="1390.5" y="1179.0" font-size="15" fill="#14181f" text-anchor="middle">one event at a time</text>
+<rect x="16" y="1230" width="1738" height="146" fill="#eaf5f4"/>
+<rect x="16" y="1230" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="1301.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Safety gate</text>
+<text x="134.0" y="1329.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Hard rules, no human awake</text>
+<rect x="20" y="1240" width="1730" height="126" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="26 14"/>
+<text x="266" y="1260" fill="#f59e0b" font-size="16" font-weight="700">SAFETY GATE: hard-coded rules can veto any trade (nobody is awake to approve)</text>
+<rect x="1533.5" y="1263.0" width="220" height="108" rx="10" fill="#d4efed" stroke="#1b9a95" stroke-width="3"/>
+<text x="1643.5" y="1297.0" font-size="15" fill="#14181f" text-anchor="middle">Paper URL, 10% cap, cash,</text>
+<text x="1643.5" y="1318.0" font-size="15" fill="#14181f" text-anchor="middle">reason + link, kill switches,</text>
+<text x="1643.5" y="1339.0" font-size="15" fill="#14181f" text-anchor="middle">stops/time exits in code</text>
+<rect x="16" y="1376" width="1738" height="146" fill="#ebeefe"/>
+<rect x="16" y="1376" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="1447.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Alpaca paper</text>
+<text x="134.0" y="1475.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Broker</text>
+<rect x="1533.5" y="1395.0" width="220" height="108" rx="10" fill="#e0e3ff" stroke="#6d5be0" stroke-width="3"/>
+<text x="1643.5" y="1429.0" font-size="15" fill="#14181f" text-anchor="middle">Market orders; exits at</text>
+<text x="1643.5" y="1450.0" font-size="15" fill="#14181f" text-anchor="middle">stop -3%, +4%, or</text>
+<text x="1643.5" y="1471.0" font-size="15" fill="#14181f" text-anchor="middle">trading day 3</text>
+<rect x="16" y="1522" width="1738" height="146" fill="#e9f2fd"/>
+<rect x="16" y="1522" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="1593.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Learner</text>
+<text x="134.0" y="1621.0" fill="#9aa7bd" font-size="16" text-anchor="middle">After a trade closes</text>
+<rect x="1027.5" y="1541.0" width="220" height="108" rx="10" fill="#dbe8ff" stroke="#3b7be0" stroke-width="3"/>
+<text x="1137.5" y="1575.0" font-size="15" fill="#14181f" text-anchor="middle">Closed pnl moves the</text>
+<text x="1137.5" y="1596.0" font-size="15" fill="#14181f" text-anchor="middle">source's trust (20% step,</text>
+<text x="1137.5" y="1617.0" font-size="15" fill="#14181f" text-anchor="middle">floor 0.2)</text>
+<rect x="16" y="1668" width="1738" height="146" fill="#fcf8e3"/>
+<rect x="16" y="1668" width="236" height="146" fill="#1f2a3d"/>
+<text x="134.0" y="1739.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Reporter</text>
+<text x="134.0" y="1767.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Email + dashboard</text>
+<rect x="1533.5" y="1687.0" width="220" height="108" rx="10" fill="#fff1b8" stroke="#d9a416" stroke-width="3"/>
+<text x="1643.5" y="1721.0" font-size="15" fill="#14181f" text-anchor="middle">Evening email (also quiet</text>
+<text x="1643.5" y="1742.0" font-size="15" fill="#14181f" text-anchor="middle">days); 3 dashboard pages;</text>
+<text x="1643.5" y="1763.0" font-size="15" fill="#14181f" text-anchor="middle">daily AI cost</text>
+<path d="M378.5,335.0 L378.5,354.0 L884.5,354.0 L884.5,371.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M884.5,481.0 L884.5,573.0 L884.5,573.0 L884.5,663.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M631.5,627.0 L631.5,646.0 L884.5,646.0 L884.5,663.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M884.5,773.0 L884.5,865.0 L1137.5,865.0 L1137.5,955.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M631.5,919.0 L631.5,938.0 L1137.5,938.0 L1137.5,955.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M1137.5,1065.0 L1137.5,1084.0 L1390.5,1084.0 L1390.5,1101.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M1390.5,1211.0 L1390.5,1237.0 L1643.5,1237.0 L1643.5,1261.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M1643.5,1371.0 L1643.5,1383.0 L1643.5,1383.0 L1643.5,1393.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M1643.5,1503.0 L1643.5,1522.0 L1137.5,1522.0 L1137.5,1539.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<path d="M1137.5,1649.0 L1137.5,1668.0 L1643.5,1668.0 L1643.5,1685.0" fill="none" stroke="#667085" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+</svg>
