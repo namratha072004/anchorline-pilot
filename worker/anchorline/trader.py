@@ -159,7 +159,7 @@ def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False):
     cands = prefilter(conn, rules, now, notes)
     notes.add(f"{len(cands)} fresh single-stock events after code filter")
     held = held_map(conn)
-    cache, judged, bought, reasons = {}, 0, 0, []
+    cache, judged, bought, reasons, lookups = {}, 0, 0, [], 0
     ai_state = ai_status(conn, rules)
     for ev in cands:
         if judged >= rules["max_judgements_per_run"]:
@@ -168,6 +168,10 @@ def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False):
             notes.add("AI cost kill-switch tripped: no new AI calls this run")
             reasons.append("AI daily budget exhausted")
             break
+        if lookups >= 40:        # time/API cap per run; the rest wait for the next run (still fresh) or go stale
+            notes.add("market-data lookup cap (40) reached; remaining events wait for the next run")
+            break
+        lookups += ev["ticker"] not in cache
         try:
             mc = market_context(alpaca, ev, cache)
         except AlpacaError as e:
