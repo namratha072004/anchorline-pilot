@@ -59,3 +59,8 @@
 - **Why:** found while checking a reported CAI trade: Neon has 0 trades, Alpaca has 0 orders in any status. I had wrongly reported the dashboard as working after looking at the wrong URL.
 - **Found:** real dashboard is HTTP 500 (`DATABASE_URL is not set on the server`, project has no Vercel env vars); recent Git deploys are Blocked (no Git account for commit author).
 - **How:** docs/PROJECT_CONTEXT.md row corrected. No code change.
+
+## 15 Dec 2026, inbox reply fixes
+- **What:** (1) a change email with a blank subject now gets the reply subject "Re: (no subject)" instead of "Re: "; (2) a failed reply is no longer swallowed: the run note says "REPLY FAILED: ..." (it used to `pass`, a silent failure); (3) the run note now says "from a trusted sender", since in test mode it is not squad_1.
+- **Why:** the owner sent a 9% cap email with no subject and saw no reply. The system had applied it (rule id 27, 18:37:58 UTC) and replied with subject "Re: ", which was easy to miss.
+- **How:** `worker/anchorline/inbox.py`; one test added in `evals/test_email.py` (a light source-level check, not a behavioural mail test). Email tests: 29 passed. Full suite runs in CI on push.

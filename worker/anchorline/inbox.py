@@ -177,6 +177,7 @@ def process_inbox(conn, ai):
             if typ == "OK" and data and data[0]:
                 uids.update(data[0].split())
         seen = ignored = handled = 0
+        reply_failures = []
         for uid in sorted(uids, key=int):
             typ, d = m.uid("FETCH", uid, "(BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE MESSAGE-ID)])")
             if typ != "OK" or not d or not d[0]:
@@ -220,11 +221,12 @@ def process_inbox(conn, ai):
             handled += 1
             try:
                 from .emailer import send_mail
-                send_mail(f"Re: {subj}"[:120], "Anchorline pilot: your email was read.\n\n" + "\n".join(parts) + "\n\nThis is also listed in the next evening report.")
-            except Exception:
-                pass          # the report still carries it
+                send_mail(f"Re: {subj.strip() or '(no subject)'}"[:120], "Anchorline pilot: your email was read.\n\n" + "\n".join(parts) + "\n\nThis is also listed in the next evening report.")
+            except Exception as e:
+                reply_failures.append(f"reply for email {row['id']} NOT sent ({type(e).__name__}: {str(e)[:80]}); the evening report still lists it")
         warn = " | WARNING: TEST SENDER IS ACTIVE (remove TEST_SENDER_ADDRESS before the assessment)" if test_sender() else ""
-        return f"inbox: {seen} new message(s); {handled} from squad_1 acted on/answered, {ignored} ignored{warn}"
+        fails = (" | REPLY FAILED: " + "; ".join(reply_failures)) if reply_failures else ""
+        return f"inbox: {seen} new message(s); {handled} from a trusted sender acted on/answered, {ignored} ignored{warn}{fails}"
     finally:
         try:
             m.logout()
