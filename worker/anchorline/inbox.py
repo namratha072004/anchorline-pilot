@@ -152,7 +152,8 @@ def process_inbox(conn, ai):
     try:
         m.select("INBOX", readonly=True)            # EXAMINE: cannot change any flag
         uids = set()
-        for crit in (("UNSEEN",), ("FROM", f'"{ALLOWED}"', "SINCE", (datetime.now(timezone.utc) - timedelta(days=5)).strftime("%d-%b-%Y"))):
+        since = (datetime.now(timezone.utc) - timedelta(days=5)).strftime("%d-%b-%Y")   # minimise: never walk the whole backlog
+        for crit in (("UNSEEN", "SINCE", since), ("FROM", f'"{ALLOWED}"', "SINCE", (datetime.now(timezone.utc) - timedelta(days=5)).strftime("%d-%b-%Y"))):
             typ, data = m.uid("SEARCH", None, *crit)
             if typ == "OK" and data and data[0]:
                 uids.update(data[0].split())

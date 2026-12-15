@@ -43,7 +43,11 @@ export async function trust() {
 }
 
 export async function emails() {
-  return await sql()`SELECT received_at, from_addr, subject, auth_result, acted_on, action_taken, reason FROM emails_log ORDER BY id DESC LIMIT 20`;
+  // Privacy: the dashboard is public, so mail from anyone other than squad_1 is shown as sender domain only, no subject.
+  return await sql()`SELECT received_at,
+      CASE WHEN lower(from_addr) = 'squad_1@pg27.mesaschool.co' THEN from_addr ELSE '(other sender @' || split_part(from_addr, '@', 2) || ')' END AS from_addr,
+      CASE WHEN lower(from_addr) = 'squad_1@pg27.mesaschool.co' THEN subject ELSE '(hidden)' END AS subject,
+      auth_result, acted_on, action_taken, reason FROM emails_log ORDER BY id DESC LIMIT 20`;
 }
 
 export async function ruleHistory() {

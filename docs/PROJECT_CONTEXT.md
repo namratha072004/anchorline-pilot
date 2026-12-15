@@ -9,7 +9,7 @@ Built and pushed: worker pipeline, safety gate, rubric, exits, learner, inbox ha
 | News ingestion | verified live: Alpaca news, SEC 8-K Atom, PR Newswire RSS, Fed RSS |
 | Dry run | ran end to end up to the AI call (158 items collected, 126 fresh single-stock events); stops there because no Gemini key |
 | Gemini (AI judge) | **live**: key 1 works (model discovered live: `gemini-3.8-flash`), set as GitHub secret `GEMINI_API_KEY_1`. Keys 2 and 3 were rejected by Google as invalid (probably damaged when pasted) so only key 1 is used |
-| **Gmail (report + inbox)** | **BLOCKED: `GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD` blank.** Code written and tested against a fake IMAP server only. First report is due 15 Dec 13:30 UTC |
+| Gmail (report + inbox) | **live**: IMAP and SMTP login verified for the school account with an app password; GitHub secrets `GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD` set. Live inbox read worked (37 recent messages logged as ignored, bodies never fetched). A real squad_1 email has not been tested yet and no report has been sent yet; the first is scheduled 13:30 UTC 15 Dec |
 | Vercel dashboard | project created and linked to the repo (root `web`); **`DATABASE_URL` env var must be added by the owner, then redeploy** |
 | Real paper cycles | 2 real `trade` cycles ran on 14 Dec with the live AI: 12 events judged, all skipped (analyst ratings, bare 8-K headers, wrong-ticker matches). No order yet; the bar was not lowered |
 | Evals | **57 passed, 0 failed** (22 safety + 35 pipeline/email), locally and in GitHub CI. They test the real code against a fake broker, a fake AI and a fake IMAP server; they do NOT prove the live Gemini, Gmail or order-fill paths |
@@ -31,7 +31,7 @@ Scheduler (GitHub Actions) → Market data (Alpaca) · Inbox (Gmail IMAP) → Me
 - Gemini keys from one Google project share one quota; failover to key 2/3 only helps across projects.
 - Unverified: GitHub cron lateness, Vercel Hobby function duration, Neon limits (taken from docs search).
 - Risk: 20 completed trades in a 5-day window with 3-day holds may be unreachable; the system will not lower its bar.
-- Gaps: no sector data source (the AI states a sector; sector rules rely on it); the inbox handler is not live-tested; GlobeNewswire/Business Wire not usable.
+- Privacy decisions: the mailbox is a real person's inbox. Only the last 5 days are looked at; other senders are logged as headers, shown on the public dashboard as sender domain only (no subject), and in the report as a count + domains. Gaps: no sector data source (the AI states a sector; sector rules rely on it); the inbox handler is not live-tested; GlobeNewswire/Business Wire not usable.
 
 ## Keys (names only)
 `ALPACA_KEY_ID`, `ALPACA_SECRET_KEY`, `ALPACA_TRADING_BASE_URL`, `ALPACA_DATA_BASE_URL`, `GEMINI_API_KEY_1/2/3` (or `GEMINI_API_KEY`), `DATABASE_URL`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`, `SEC_USER_AGENT`.

@@ -46,8 +46,18 @@ def build_report(conn, alpaca, rules, now=None):
     # ---- emails
     em = q(conn, "SELECT * FROM emails_log WHERE reported=false ORDER BY id")
     L.append("\nEMAILS read since the last report:")
-    for e in em:
+    mine = [e for e in em if (e["from_addr"] or "").lower() == "squad_1@pg27.mesaschool.co"]
+    others = [e for e in em if e not in mine]
+    for e in mine:
         L.append(f"- from {e['from_addr']}, \"{e['subject']}\": {e['action_taken']}. {e['reason']}")
+    if others:
+        # Privacy: the mailbox is a person's real inbox, and this report is shared. Other senders: count + domains only, never subjects.
+        doms = {}
+        for e in others:
+            d = (e["from_addr"] or "?").split("@")[-1]
+            doms[d] = doms.get(d, 0) + 1
+        top = ", ".join(f"{d} ({n})" for d, n in sorted(doms.items(), key=lambda x: -x[1])[:6])
+        L.append(f"- {len(others)} email(s) from other senders were ignored (headers only, bodies never read): {top}")
     if not em:
         L.append("- none")
     cur = {k: rules[k] for k in ("position_max_pct", "hold_days", "buy_threshold", "stop_loss_pct", "take_profit_pct", "trading_paused")}

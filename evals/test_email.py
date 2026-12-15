@@ -183,3 +183,16 @@ def test_email_mail_only_goes_to_squad_1(monkeypatch):
     monkeypatch.setenv("GMAIL_ADDRESS", "a@b.c"); monkeypatch.setenv("GMAIL_APP_PASSWORD", "x")
     with pytest.raises(emailer.MailError, match="refusing"):
         emailer.send_mail("s", "b", to="someone@else.com")
+
+
+def test_report_never_lists_subjects_of_other_senders(conn, rules):
+    """The mailbox is a real person's inbox and the report is shared: other senders appear as counts and domains only."""
+    from anchorline import report
+    db.q(conn, "INSERT INTO emails_log (message_id, from_addr, subject, action_taken, reason) VALUES ('<a>','bank@example.com','Your salary credit SECRET-SUBJECT','ignored','x')")
+    db.q(conn, "INSERT INTO emails_log (message_id, from_addr, subject, action_taken, reason) VALUES ('<b>','squad_1@pg27.mesaschool.co','Pilot change','applied','[ai] Applied: hold_days = 2')")
+    class A:
+        def account(self): return {"equity": "100000", "cash": "100000"}
+    body, _ = report.build_report(conn, A(), rules)
+    assert "SECRET-SUBJECT" not in body and "bank@example.com" not in body
+    assert "1 email(s) from other senders were ignored" in body and "example.com (1)" in body
+    assert "Pilot change" in body and "Applied: hold_days = 2" in body

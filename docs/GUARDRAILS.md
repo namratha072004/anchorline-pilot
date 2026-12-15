@@ -15,6 +15,7 @@
 | News text is data, fenced in `<news>`; AI output cleaned to a fixed schema; code decides | present | `judge.py` | test_11 |
 | Only verified squad_1 email changes rules; bounds + whitelist in code | present | `inbox.py`, `rules.BOUNDS` | test_08-10, 17 |
 | Other senders: headers only, body never fetched, mail never modified | present | `inbox.process_inbox` (readonly IMAP, BODY.PEEK) | test_08 |
+| Other senders' subjects/addresses never reach the report or the public dashboard (count + domain only); inbox limited to the last 5 days | present | `report.build_report`, `web/lib/data.ts`, `inbox.process_inbox` | test_report_never_lists_subjects_of_other_senders |
 | Outbound email only to squad_1 | present | `emailer.send_mail` | test_email_mail_only_goes_to_squad_1 |
 | AI cost alert + kill switch (stops new AI calls and new buys; exits still allowed) | present | `cost.py`, `gate.py` | test_ai_kill_switch |
 | Drawdown halt (assumed 5%) | present | `gate.gate_check` | test_drawdown_halt |
@@ -22,7 +23,7 @@
 | Every run logged; failures shown in report | present | `runs`, `run.py`, `report.py` | test_12, test_13 |
 | Halt switch | present | rule `trading_paused` (email "pause trading") | test_paused_rule |
 | Secrets out of repo | present | `.gitignore`, env-only | checked before each push |
-| Verified live on Actions with real Gemini | **missing until a Gemini key is set** | | |
+| Verified live on Actions with real Gemini | present (cloud trade run ok, key 1) | | |
 
 ## Guardrail questions (Mihir B1)
 - **Silent failures and what makes each loud:** collection error (stored in `runs.notes`, report "PROBLEMS"); AI down or out of budget (report says "no trades because AI unavailable"); inbox login failing (note "INBOX ERROR/NOT CONFIGURED" in report); missed cron (dashboard shows last run time); failed order (note + report); report send failing (3 retries, then `daily_reports` keeps the body with SEND FAILED, run marked failed).
