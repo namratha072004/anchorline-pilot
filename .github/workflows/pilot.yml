@@ -2,12 +2,15 @@ name: pilot
 # Cron is UTC. US is on EST in December: open 14:30 UTC, close 21:00 UTC. Cron can start late; code never assumes exact timing.
 on:
   schedule:
-    - cron: "0 13 * * 1-5"        # collect (pre-open news + inbox)
-    - cron: "30 13 * * 1-5"       # evening report (7:00 pm IST)
-    - cron: "30 14 * * 1-5"       # trading loop, every 30 min 14:30-20:30
-    - cron: "0,30 15-20 * * 1-5"
-    - cron: "45 20 * * 1-5"       # closing check: force time exits
-    - cron: "20 21 * * 1-5"       # learner + snapshot
+    # Off-peak minutes on purpose: GitHub drops/delays cron runs at :00 and :30 under load. All jobs are idempotent,
+    # so the backup report slot (14:07) and repeated trade slots can never double-send or double-order.
+    - cron: "7 13 * * 1-5"        # collect (pre-open news + inbox)
+    - cron: "37 13 * * 1-5"       # evening report (7:07 pm IST)
+    - cron: "7 14 * * 1-5"        # backup report slot (sends only if today's report is not already sent)
+    - cron: "37 14 * * 1-5"       # trading loop, about every 30 min 14:37-20:37 UTC
+    - cron: "7,37 15-20 * * 1-5"
+    - cron: "47 20 * * 1-5"       # closing check: force time exits
+    - cron: "23 21 * * 1-5"       # learner + snapshot
   workflow_dispatch:
     inputs:
       job:
@@ -43,10 +46,10 @@ jobs:
         run: |
           S="${{ github.event.schedule }}"
           case "$S" in
-            "0 13 * * 1-5") J=collect;;
-            "30 13 * * 1-5") J=report;;
-            "45 20 * * 1-5") J=close;;
-            "20 21 * * 1-5") J=learn;;
+            "7 13 * * 1-5") J=collect;;
+            "37 13 * * 1-5"|"7 14 * * 1-5") J=report;;
+            "47 20 * * 1-5") J=close;;
+            "23 21 * * 1-5") J=learn;;
             "") J="${{ github.event.inputs.job }}";;
             *) J=trade;;
           esac

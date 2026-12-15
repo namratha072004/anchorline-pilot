@@ -15,7 +15,7 @@
 - The local `.env` accepts either `GEMINI_API_KEY_1..3` or a single `GEMINI_API_KEY`.
 
 ## Schedules (UTC; US EST in December)
-13:00 collect · 13:30 report (7:00 pm IST) · 14:30 to 20:30 every 30 min trade · 20:45 close · 21:20 learn. Mon-Fri. Jobs exit cleanly on market holidays (Alpaca clock) and are idempotent (`client_order_id`, unique event decisions, one report per day).
+13:07 collect · 13:37 report (7:07 pm IST) + backup slot 14:07 · 14:37 to 20:37 about every 30 min trade · 20:47 close · 21:23 learn. Mon-Fri. Minutes are off the :00/:30 peaks because GitHub dropped every scheduled run on 14 Dec (none fired in ~4 hours of market time), so schedule reliability is a known risk: if a run is missing, trigger it from Actions → pilot → Run workflow. Jobs exit cleanly on market holidays (Alpaca clock) and are idempotent (`client_order_id`, unique event decisions, one report per day).
 
 ## Free-tier limits found (from docs via web search; verify before relying)
 - **Neon Free:** 100 CU-hours/project/month, 1 GB storage/project; writes fail (no overage billing) if storage is exceeded. Older pages show smaller numbers.

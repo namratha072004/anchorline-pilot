@@ -21,3 +21,4 @@
 ## 2026-12-15: Gmail live + privacy
 - Gmail app password for the school account works (IMAP + SMTP). Secrets set on GitHub.
 - **Fix (privacy):** the inbox reader walked the whole unread backlog and the report listed every ignored subject. Now: only mail from the last 5 days (`UNSEEN SINCE`), the report shows other senders as count + domains only, the public dashboard hides their address and subject. Backlog log rows deleted. Regression test `test_report_never_lists_subjects_of_other_senders`.
+- **Fix (schedule):** no scheduled run fired on 14 Dec (only manual ones). Moved cron minutes off :00/:30, added a backup report slot. Cause not proven: GitHub gives no log for dropped crons. Still a risk to watch at 13:07 UTC.
