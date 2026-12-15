@@ -52,3 +52,10 @@
 - Gmail app password for the school account works (IMAP + SMTP). Secrets set on GitHub.
 - **Fix (privacy):** the inbox reader walked the whole unread backlog and the report listed every ignored subject. Now: only mail from the last 5 days (`UNSEEN SINCE`), the report shows other senders as count + domains only, the public dashboard hides their address and subject. Backlog log rows deleted. Regression test `test_report_never_lists_subjects_of_other_senders`.
 - **Fix (schedule):** no scheduled run fired on 14 Dec (only manual ones). Moved cron minutes off :00/:30, added a backup report slot. Cause not proven: GitHub gives no log for dropped crons. Still a risk to watch at 13:07 UTC.
+
+
+## 15 Dec 2026, dashboard URL correction
+- **What:** docs pointed at `anchorline-pilot.vercel.app`, which is another owner's app (shows a CAI trade that is not in this system's Neon DB or Alpaca account). This project's real URLs are `anchorline-pilot-zeta.vercel.app` and `anchorline-pilot-mesa-ai1.vercel.app`.
+- **Why:** found while checking a reported CAI trade: Neon has 0 trades, Alpaca has 0 orders in any status. I had wrongly reported the dashboard as working after looking at the wrong URL.
+- **Found:** real dashboard is HTTP 500 (`DATABASE_URL is not set on the server`, project has no Vercel env vars); recent Git deploys are Blocked (no Git account for commit author).
+- **How:** docs/PROJECT_CONTEXT.md row corrected. No code change.

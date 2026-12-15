@@ -14,7 +14,7 @@ Built and pushed: worker pipeline, safety gate, rubric, exits, learner, inbox ha
 | Real paper cycles | 2 real `trade` cycles ran on 14 Dec with the live AI: 12 events judged, all skipped (analyst ratings, bare 8-K headers, wrong-ticker matches). No order yet; the bar was not lowered |
 | Evals | **57 passed, 0 failed** (22 safety + 35 pipeline/email), locally and in GitHub CI. They test the real code against a fake broker, a fake AI and a fake IMAP server; they do NOT prove the live Gemini, Gmail or order-fill paths |
 | GitHub Actions | manual dry run succeeded in the cloud (secrets, Python 3.11, Neon, Alpaca, news all work); scheduled runs are active |
-| Dashboard | https://anchorline-pilot.vercel.app opens without login (login protection turned off on this project); data pages show real data once `DATABASE_URL` is set in Vercel |
+| Dashboard | **https://anchorline-pilot-zeta.vercel.app** (also anchorline-pilot-mesa-ai1.vercel.app). NOT `anchorline-pilot.vercel.app`: that name belongs to a different, unrelated app. As of 15 Dec 18:45 UTC this dashboard returns HTTP 500 because the Vercel project has NO env vars (`DATABASE_URL` missing), and Git-triggered deploys since ~16:00 UTC are "Blocked" (commit author has no linked Vercel Git account). Owner must add `DATABASE_URL` in Vercel, then deploy with `vercel --prod`. |
 
 ## Components map as built
 Scheduler (GitHub Actions) → Market data (Alpaca) · Inbox (Gmail IMAP) → Memory (Neon) · News sources → Filter (code) → AI analyst (Gemini Flash) → Safety gate (code) → Alpaca paper → Learner → Reporter (email + dashboard). Matches `components_map.png`; every box exists in code. See ARCHITECTURE.md.
