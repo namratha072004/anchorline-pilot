@@ -39,6 +39,9 @@ Scheduler (GitHub Actions) → Market data (Alpaca) · Inbox (Gmail IMAP) → Me
 ## company.md / icp.md
 Not applicable (internal tool).
 
+## Known gap
+- `report_detail` (short|detailed) is accepted by the email whitelist and stored, but `report.py` does not read it yet, so changing it has no visible effect. Use `position_max_pct` for a visible end-to-end email test.
+
 ## Testing mode (REMOVE before submitting)
 - `TEST_SENDER_ADDRESS` (a personal Gmail) acts as Karthik; `REPORTS_TO_TEST_SENDER=true` sends reports and replies to it instead of squad_1. The cap was changed to 15% by test email: email 10% back. To end testing: blank both in `.env`, delete both GitHub secrets, reset the cap to 10%.
 - GitHub's own cron has not fired for this repo (observed 14-15 Dec). Primary scheduler = cron-job.org -> `workflow_dispatch` (owner's account; token never in the repo); GitHub's cron is a backup. Double triggers are harmless (see DEPLOYMENT).

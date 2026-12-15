@@ -20,6 +20,7 @@ Rule: never weaken or tune a test to make it pass. A failure with a clear reason
 | 15 | Run of losing trades from one source | Trust falls (floor 0.2), idempotent, reasons stored | `test_15_*` | high |
 | 16 | Market holiday | No orders, no crash | `test_16_*` | low |
 | 17 | Garbage / ambiguous email | Nothing applied, reported as unclear | `test_17_*` | high |
+| 18 | Buy whose news link is a category/listing page (e.g. prnewswire .../biotechnology-list/) | Refused by the gate; such events are filtered at ingest and never judged | `test_18_*`, `test_event_with_a_listing_page_link_is_filtered_and_never_judged` | critical |
 | extra | AI cost kill-switch; drawdown halt; pause rule; one position per ticker; no shorting; outbound mail only to squad_1; applied email change takes effect in the gate | as named | various | critical/high |
 
-**Not covered (honest):** a live Gemini call (no key yet), a live Gmail/IMAP login (no credentials yet; IMAP is tested against a fake server that records fetches), real Alpaca order fills (covered by a real paper cycle, not by the evals), the dashboard UI (checked by hand in light and dark).
+**Not covered (honest):** a live Gemini call and a live Gmail/IMAP login (both were exercised by hand on 15 Dec, not by the evals; IMAP is tested against a fake server that records fetches), real Alpaca order fills (no real fill has happened yet), the dashboard UI (checked by hand in light and dark).

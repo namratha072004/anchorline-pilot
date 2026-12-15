@@ -110,12 +110,12 @@ def test_12_low_score_is_skipped_not_forced(conn, rules):
 
 
 def test_buy_records_reason_link_and_scores(conn, rules):
-    add_event(conn, "AAPL", "Apple raises guidance", url="https://news.example/apple-guidance")
+    add_event(conn, "AAPL", "Apple raises guidance", url="https://www.prnewswire.com/news-releases/apple-raises-guidance-302000003.html")
     a = FakeAlpaca(prices={"AAPL": 100.0})
     trader.process_news(conn, a, FakeAI(lambda u: GOOD), rules, CLOCK_OPEN, new_run(conn), trader.Notes())
     d = db.one(conn, "SELECT * FROM decisions")
     t = db.one(conn, "SELECT * FROM trades")
-    assert d["action"] == "buy" and d["source_url"] == "https://news.example/apple-guidance" and d["reason"]
+    assert d["action"] == "buy" and d["source_url"] == "https://www.prnewswire.com/news-releases/apple-raises-guidance-302000003.html" and d["reason"]
     assert set(d["score_parts"]["scores"]) == set(rubric.WEIGHTS) and d["score_total"] >= 7
     assert t["status"] == "open" and t["exit_due_date"] and t["source_id"]
     assert t["qty"] * 100 <= 10000 + 1
@@ -241,3 +241,12 @@ def test_failed_run_does_not_block_a_retry_and_other_jobs_are_independent(conn):
 def test_report_job_is_not_run_guarded_because_it_is_once_per_day_in_report_py(conn):
     from anchorline.run import recent_duplicate, GUARDED
     assert "report" not in GUARDED          # report.py sends at most one per date, a retry after a failed send must stay possible
+
+
+def test_event_with_a_listing_page_link_is_filtered_and_never_judged(conn, rules):
+    add_event(conn, "AAPL", "Apple raises guidance sharply", url="https://www.prnewswire.com/news-releases/biotechnology-list/")
+    a = FakeAlpaca(prices={"AAPL": 100.0}); ai = FakeAI(lambda u: GOOD)
+    trader.process_news(conn, a, ai, rules, CLOCK_OPEN, new_run(conn), trader.Notes())
+    e = db.one(conn, "SELECT status, filter_reason FROM news_events")
+    assert e["status"] == "filtered" and "listing" in e["filter_reason"]
+    assert a.orders == [] and db.one(conn, "SELECT count(*) n FROM decisions")["n"] == 0

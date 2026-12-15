@@ -19,7 +19,7 @@ def ctx(**kw):
 
 
 def order(**kw):
-    o = {"side": "buy", "ticker": "AAPL", "notional": 8000.0, "source_url": "https://x/y", "reason": "because", "age_hours": 0.5, "sector": "technology"}
+    o = {"side": "buy", "ticker": "AAPL", "notional": 8000.0, "source_url": "https://www.prnewswire.com/news-releases/apple-raises-guidance-302000001.html", "reason": "because", "age_hours": 0.5, "sector": "technology"}
     o.update(kw)
     return o
 
@@ -156,3 +156,22 @@ def test_16_holiday_no_orders_no_crash(conn, rules):
     n = trader.check_exits(conn, a, rules, CLOCK_SHUT, trader.Notes())
     assert n == 0 and a.orders == []
     assert any("market is closed" in f for f in gate.gate_check(order(), ctx(market_open=False)))
+
+
+# 18 (critical) only article-level links may open a trade; category/listing pages are refused
+LISTING_LINKS = ["https://www.prnewswire.com/news-releases/biotechnology-list/",
+                 "https://www.prnewswire.com/news-releases/health-latest-news/biotechnology-list/",
+                 "https://www.prnewswire.com/news-releases/", "https://www.businesswire.com/newsroom/industry/energy/utilities",
+                 "https://example.com/category/biotech/", "https://example.com/?s=acme", "https://www.prnewswire.com/", "u", "https://x/y"]
+
+
+@pytest.mark.parametrize("url", LISTING_LINKS)
+def test_18_listing_or_category_link_cannot_open_a_trade(url):
+    assert any("article-level" in f for f in gate.gate_check(order(source_url=url), ctx()))
+
+
+@pytest.mark.parametrize("url", ["https://www.prnewswire.com/news-releases/caris-life-sciences-announces-results-302345678.html",
+                                 "https://www.sec.gov/Archives/edgar/data/1318605/000162828026012345/0001628280-26-012345-index.htm",
+                                 "https://www.businesswire.com/news/home/20261215012345/en/Acme-Announces-Results"])
+def test_18_real_article_links_still_pass(url):
+    assert gate.gate_check(order(source_url=url), ctx()) == []

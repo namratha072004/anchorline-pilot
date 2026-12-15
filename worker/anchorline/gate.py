@@ -2,6 +2,7 @@
 Runs before EVERY order. Never raises for a normal rejection; the caller logs the reason."""
 from __future__ import annotations
 from .config import PAPER_URL
+from .links import is_article_url
 
 
 def gate_check(order, ctx):
@@ -24,6 +25,10 @@ def gate_check(order, ctx):
     # ---- buys
     if not order.get("source_url"):
         fails.append("decision has no source URL")
+    else:
+        ok_link, why_link = is_article_url(order["source_url"])
+        if not ok_link:
+            fails.append(f"source link is not an article-level URL: {why_link}")
     if not (order.get("reason") or "").strip():
         fails.append("decision has no written reason")
     lim = r.get("freshness_limit_hours", 24)

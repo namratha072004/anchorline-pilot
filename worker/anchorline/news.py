@@ -142,6 +142,9 @@ def collect(alpaca, session=None):
     return items, errors
 
 
+from .links import is_article_url
+
+
 def store(conn, items):
     """Insert new events. Returns list of newly inserted event rows (dict). Duplicate stories are marked, not judged."""
     src = {r["name"]: r["id"] for r in q(conn, "SELECT id, name FROM sources")}
@@ -158,7 +161,10 @@ def store(conn, items):
             continue
         known.add(h)
         status, reason = "new", None
-        if it["ticker"]:
+        ok_link, why_link = is_article_url(it["url"])
+        if not ok_link:                                   # category/listing pages can never open a trade
+            status, reason = "filtered", why_link
+        elif it["ticker"]:
             for oid, oh in recent.get(it["ticker"], []):
                 if same_story(it["headline"], oh):     # same story from another source: judged once
                     status, reason = "duplicate", f"same story as event {oid}"

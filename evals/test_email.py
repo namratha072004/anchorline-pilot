@@ -173,7 +173,7 @@ def test_applied_change_takes_effect_in_the_gate(conn, imap):
     inbox.process_inbox(conn, AI(cap_change(15)))
     r = rules_mod.get_rules(conn)
     ctx = {"base_url": "https://paper-api.alpaca.markets", "rules": r, "equity": 100000.0, "cash": 100000.0, "existing_value": 0, "open_tickers": set(), "market_open": True, "ai_killed": False, "drawdown_pct": 0}
-    o = {"side": "buy", "ticker": "A", "notional": 14000.0, "source_url": "u", "reason": "r", "age_hours": 1, "sector": ""}
+    o = {"side": "buy", "ticker": "A", "notional": 14000.0, "source_url": "https://www.prnewswire.com/news-releases/acme-raises-guidance-302000002.html", "reason": "r", "age_hours": 1, "sector": ""}
     assert gate.gate_check(o, ctx) == []                                   # 14% now allowed
     assert any("cap" in f for f in gate.gate_check(dict(o, notional=16000.0), ctx))   # 16% still refused
 

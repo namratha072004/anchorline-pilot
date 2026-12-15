@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15: only article-level links may open a trade
+- **What:** new `links.is_article_url`. News whose link is a category, tag, search or listing page (e.g. `prnewswire.com/news-releases/biotechnology-list/`, `businesswire.com/newsroom/industry/...`) is stored as `filtered` and never judged. The safety gate also refuses any buy whose `source_url` is not article-level (defence in depth). 5 already-stored unjudged events were moved to `filtered`.
+- **Why:** the owner asked before submission: a listing page shows whatever is newest today, so it cannot prove why a trade was made.
+- **Result on real data (last 4 days):** SEC 0/179, Fed 0/20, PR Newswire 0/4 rejected; Alpaca news 10/198 rejected (businesswire newsroom pages, a forum post, one real article with a 4-digit id: rejecting is the safe direction).
+- **"The CAI trade":** no such trade exists in this system. Neon `trades` = 0, `decisions` with action buy = 0, Alpaca paper account has no orders and no positions (equity = cash = $100,000, checked 16:19 UTC). Nothing to repair; the rule above prevents it from happening.
+- **Tests:** 13 new/updated. Fixture links in 3 old tests (`"u"`, `https://x/y`, `https://news.example/apple-guidance`) were replaced by realistic article links, because the old fixtures were not real article links; no assertion was loosened.
+
 ## 2026-12-15: cron-job.org is the primary scheduler
 - **What:** the owner set up cron-job.org to call GitHub `workflow_dispatch` for the slots (report 13:37, trade 14:37 then every 30 min to 20:37, close 20:47, learn 21:23, Mon-Fri UTC). GitHub's own `schedule:` is kept only as a backup. `pilot.yml`: dispatch input `job` is now a fixed choice (report, trade, close, learn) and an unknown value fails the run. I stopped my own laptop timer (it was a second timer).
 - **Why:** GitHub's cron produced 0 scheduled runs on 14-15 Dec (config checked: Actions enabled, workflow active, default branch main, valid cron). Autonomy cannot depend on a laptop.
