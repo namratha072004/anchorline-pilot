@@ -1,9 +1,9 @@
-"""Outbound email. The ONLY recipient this module will ever send to is REPORT_TO (squad_1@...)."""
+"""Outbound email. The ONLY recipient this module will ever send to is report_recipient(): squad_1@..., or (testing only) the one test address."""
 from __future__ import annotations
 import smtplib
 import time
 from email.message import EmailMessage
-from .config import env, REPORT_TO
+from .config import env, report_recipient
 from .db import q
 
 
@@ -11,14 +11,15 @@ class MailError(RuntimeError):
     pass
 
 
-def send_mail(subject, body, to=REPORT_TO, retries=3):
-    if to.lower() != REPORT_TO.lower():
+def send_mail(subject, body, to=None, retries=3):
+    to = to or report_recipient()
+    if to.lower() != report_recipient().lower():
         raise MailError("refusing to send to any address except the report recipient")
     user, pw = env("GMAIL_ADDRESS"), env("GMAIL_APP_PASSWORD")
     if not user or not pw:
         raise MailError("GMAIL_ADDRESS / GMAIL_APP_PASSWORD not set")
     msg = EmailMessage()
-    msg["From"], msg["To"], msg["Subject"] = user, REPORT_TO, subject
+    msg["From"], msg["To"], msg["Subject"] = user, to, subject
     msg.set_content(body)
     last = None
     for i in range(retries):

@@ -1,7 +1,7 @@
 """Evening report to Karthik: plain text, honest on quiet days. Built from the database, so it cannot drift from what happened."""
 from __future__ import annotations
 from datetime import datetime, timezone, timedelta
-from .config import REPORT_TO
+from .config import report_recipient
 from .db import q, one
 from .rules import get_rules
 from .cost import ai_status
@@ -119,4 +119,4 @@ def send_daily_report(conn, alpaca, ai, force=False):
     q(conn, "UPDATE daily_reports SET ok=true, sent_at=now() WHERE id=%s", (row["id"],))
     if ids:
         q(conn, "UPDATE emails_log SET reported=true WHERE id = ANY(%s)", (ids,))
-    return f"report sent to {REPORT_TO}"
+    return f"report sent to {report_recipient()}"

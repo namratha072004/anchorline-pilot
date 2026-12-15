@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15: reports go to the test address while testing
+- **What:** `REPORTS_TO_TEST_SENDER=true` (env / GitHub secret, blank = off) makes reports and email replies go to `TEST_SENDER_ADDRESS` instead of squad_1. `config.report_recipient()` is the single place that decides; `emailer.send_mail` refuses any other address (and refuses squad_1 while test mode is on). squad_1 can still change rules (inbox unchanged).
+- **Why:** the user cannot read squad_1 (the professor's test address), so no one could see reports or replies during testing. User instruction: use only the two own Gmails for now, switch back at submission.
+- **How to undo (REQUIRED before submitting):** set `REPORTS_TO_TEST_SENDER` blank in `.env`, delete the GitHub secret `REPORTS_TO_TEST_SENDER` (and `TEST_SENDER_ADDRESS`), reset the cap to 10%.
+- **Tests:** 2 new (default recipient is squad_1; test mode sends only to the one test address and refuses everyone else).
+
 ## 2026-12-15: optional test sender
 - **What:** `TEST_SENDER_ADDRESS` (env, blank by default) lets ONE extra exact address act like Karthik for testing the email path. `inbox.sender_policy` decides who may change rules; `check_auth` takes the trusted domain, so the test address must pass DKIM/SPF/DMARC for its own domain (gmail.com), never for another. Same whitelist, bounds and risky-phrase refusals. Report shows it as "TEST SENDER (testing only)"; inbox note warns while active; rule source is `email:test_sender`.
 - **Why:** the user wants to test the email path from a second Gmail before the real squad_1 mail arrives.

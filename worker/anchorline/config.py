@@ -59,4 +59,14 @@ def gemini_keys():
 # Estimated paid-tier Gemini Flash price per 1M tokens (ASSUMED; free tier real cost is $0).
 EST_PRICE_IN_PER_M = 0.30
 EST_PRICE_OUT_PER_M = 2.50
-REPORT_TO = "squad_1@pg27.mesaschool.co"   # the only address the system ever emails
+REPORT_TO = "squad_1@pg27.mesaschool.co"   # the real Karthik address: the only address the system emails in the assessment
+
+
+def report_recipient():
+    """Who gets reports and replies. Normally squad_1. TESTING ONLY: if REPORTS_TO_TEST_SENDER=true and TEST_SENDER_ADDRESS
+    is a valid address, they go to that one test address instead (never to anyone else)."""
+    import re
+    t = env("TEST_SENDER_ADDRESS").strip().lower()
+    if env("REPORTS_TO_TEST_SENDER").strip().lower() in ("1", "true", "yes") and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", t) and t != REPORT_TO:
+        return t
+    return REPORT_TO

@@ -246,3 +246,24 @@ def test_other_gmail_senders_stay_ignored_even_when_test_sender_is_set(conn, ima
 def test_test_sender_cannot_be_the_squad_address(monkeypatch):
     monkeypatch.setenv("TEST_SENDER_ADDRESS", "squad_1@pg27.mesaschool.co")
     assert inbox.test_sender() == ""
+
+
+def test_reports_go_to_squad_1_unless_test_mode_is_on(monkeypatch):
+    from anchorline import config
+    monkeypatch.setenv("TEST_SENDER_ADDRESS", "tester@gmail.com")
+    monkeypatch.delenv("REPORTS_TO_TEST_SENDER", raising=False)
+    assert config.report_recipient() == "squad_1@pg27.mesaschool.co"          # default: squad_1 only
+    monkeypatch.setenv("REPORTS_TO_TEST_SENDER", "true")
+    assert config.report_recipient() == "tester@gmail.com"                    # testing: the one test address
+    monkeypatch.setenv("TEST_SENDER_ADDRESS", "")
+    assert config.report_recipient() == "squad_1@pg27.mesaschool.co"          # no test address: back to squad_1
+
+
+def test_mail_in_test_mode_still_refuses_everyone_else(monkeypatch):
+    from anchorline import emailer
+    monkeypatch.setenv("GMAIL_ADDRESS", "a@b.c"); monkeypatch.setenv("GMAIL_APP_PASSWORD", "x")
+    monkeypatch.setenv("TEST_SENDER_ADDRESS", "tester@gmail.com"); monkeypatch.setenv("REPORTS_TO_TEST_SENDER", "true")
+    with pytest.raises(emailer.MailError, match="refusing"):
+        emailer.send_mail("s", "b", to="someone@else.com")
+    with pytest.raises(emailer.MailError, match="refusing"):
+        emailer.send_mail("s", "b", to="squad_1@pg27.mesaschool.co")    # squad_1 is NOT used while test mode is on
