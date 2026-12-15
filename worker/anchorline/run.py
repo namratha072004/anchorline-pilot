@@ -102,6 +102,8 @@ def main(argv=None):
             for tid, sig, old, new in learner.learn(work):
                 notes.add(f"trust update from trade {tid}: signal {sig:+d}, {old:.3f} -> {new:.3f}")
             trader.snapshot(work, alpaca, clock)
+        elif kind == "inbox":
+            do_inbox(work, rules, ai, notes)             # email only: idempotent by message_id, no market calls, no duplicate guard
         elif kind == "report":
             from .report import send_daily_report
             notes.add(send_daily_report(work, alpaca, ai, force=force))

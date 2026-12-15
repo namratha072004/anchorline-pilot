@@ -20,9 +20,9 @@ on:
         type: choice
         required: true
         default: report
-        options: [report, trade, close, learn]
+        options: [report, trade, close, learn, inbox]
 concurrency:
-  group: pilot-run
+  group: ${{ inputs.job == 'inbox' && 'pilot-inbox' || 'pilot-run' }}   # inbox polls never queue behind (or cancel) a trading run
   cancel-in-progress: false       # never kill a run that may be mid-order; the next one queues
 jobs:
   run:
@@ -59,7 +59,7 @@ jobs:
             "") J="${{ github.event.inputs.job }}";;
             *) J=trade;;
           esac
-          case "$J" in collect|report|trade|close|learn) ;; *) echo "unknown job '$J'"; exit 1;; esac
+          case "$J" in collect|report|trade|close|learn|inbox) ;; *) echo "unknown job '$J'"; exit 1;; esac
           echo "job=$J" >> "$GITHUB_OUTPUT"
       - name: Run
         working-directory: worker

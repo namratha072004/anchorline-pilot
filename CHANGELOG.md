@@ -64,3 +64,9 @@
 - **What:** (1) a change email with a blank subject now gets the reply subject "Re: (no subject)" instead of "Re: "; (2) a failed reply is no longer swallowed: the run note says "REPLY FAILED: ..." (it used to `pass`, a silent failure); (3) the run note now says "from a trusted sender", since in test mode it is not squad_1.
 - **Why:** the owner sent a 9% cap email with no subject and saw no reply. The system had applied it (rule id 27, 18:37:58 UTC) and replied with subject "Re: ", which was easy to miss.
 - **How:** `worker/anchorline/inbox.py`; one test added in `evals/test_email.py` (a light source-level check, not a behavioural mail test). Email tests: 29 passed. Full suite runs in CI on push.
+
+## 15 Dec 2026, optional `inbox` job
+- **What:** new `inbox` job (email only) in `pilot.yml` and `run.py`; separate concurrency group.
+- **Why:** a change email waited up to 30 min (next trade run) before being applied and answered; the owner found that slow.
+- **How:** the owner adds one cron-job.org timer (see docs/DEPLOYMENT.md). I did not touch the cron-job.org account. The `job` choice list now has a 5th value, `inbox`, which the owner's "exactly four values" note did not cover: flagged for the owner.
+- **Also:** processed the pending 10% email by hand with the same `process_inbox` code (rules id 28, email 826, 18:48 UTC).
