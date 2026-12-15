@@ -41,7 +41,7 @@ Not applicable (internal tool).
 
 ## Testing mode (REMOVE before submitting)
 - `TEST_SENDER_ADDRESS` (a personal Gmail) acts as Karthik; `REPORTS_TO_TEST_SENDER=true` sends reports and replies to it instead of squad_1. The cap was changed to 15% by test email: email 10% back. To end testing: blank both in `.env`, delete both GitHub secrets, reset the cap to 10%.
-- GitHub's own cron has not fired for this repo (observed 14-15 Dec); a local backup dispatcher triggers `workflow_dispatch` at the same times while the Mac stays on.
+- GitHub's own cron has not fired for this repo (observed 14-15 Dec). Primary scheduler = cron-job.org -> `workflow_dispatch` (owner's account; token never in the repo); GitHub's cron is a backup. Double triggers are harmless (see DEPLOYMENT).
 
 ## Session handoff
 - Repo: github.com/namratha072004/anchorline-pilot (private). Neon project `anchorline-pilot` (aws-us-east-1). Vercel project `anchorline-pilot` (root `web`).

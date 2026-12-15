@@ -4,7 +4,7 @@
 |---|---|---|
 | Repo | https://github.com/namratha072004/anchorline-pilot (private) | live |
 | Database | Neon project `anchorline-pilot`, region aws-us-east-1, pooled connection string | live, migrated |
-| Worker | GitHub Actions `.github/workflows/pilot.yml` (cron, UTC) | live; needs `GEMINI_API_KEY_1` and Gmail secrets to do everything |
+| Worker | GitHub Actions `.github/workflows/pilot.yml` (started by cron-job.org via workflow_dispatch; GitHub cron as backup) | live; needs `GEMINI_API_KEY_1` and Gmail secrets to do everything |
 | Dashboard | Vercel project `anchorline-pilot`, root directory `web`, linked to the repo (push = deploy) | needs `DATABASE_URL` env var set by the owner, then a redeploy |
 | CI evals | `.github/workflows/evals.yml` on every push | live |
 
@@ -15,7 +15,9 @@
 - The local `.env` accepts either `GEMINI_API_KEY_1..3` or a single `GEMINI_API_KEY`.
 
 ## Schedules (UTC; US EST in December)
-13:07 collect · 13:37 report (7:07 pm IST) + backup slot 14:07 · 14:37 to 20:37 about every 30 min trade · 20:47 close · 21:23 learn. Mon-Fri. Minutes are off the :00/:30 peaks because GitHub dropped every scheduled run on 14 Dec (none fired in ~4 hours of market time), so schedule reliability is a known risk: if a run is missing, trigger it from Actions → pilot → Run workflow. Jobs exit cleanly on market holidays (Alpaca clock) and are idempotent (`client_order_id`, unique event decisions, one report per day).
+**Primary: cron-job.org -> GitHub `workflow_dispatch`.** The owner runs one timer per slot that calls `POST /repos/namratha072004/anchorline-pilot/actions/workflows/pilot.yml/dispatches` with `{"ref":"main","inputs":{"job":"report|trade|close|learn"}}` (token held only in the cron-job.org account; never in this repo). Mon-Fri: report 13:37 (7:07 pm IST) · trade 14:37, then 15:07 and 15:37 through 20:37 · close 20:47 · learn 23 min past 21. The `job` input is a fixed choice (report, trade, close, learn); any other value fails the run.
+**Backup: GitHub's own `schedule:` cron** (same slots, plus 13:07 collect and a 14:07 backup report). It did not fire at all on 14-15 Dec (0 scheduled runs), which is why cron-job.org is primary.
+**Double triggers are harmless:** concurrency group `pilot-run` (never two at once), run-level duplicate guard (`run.py`: a same-kind run that finished OK within 20 min makes the second skip and say so), one report per date, `client_order_id`, one decision per event. Jobs exit cleanly on market holidays (Alpaca clock). If a slot is missed, start it by hand: Actions -> pilot -> Run workflow.
 
 ## Free-tier limits found (from docs via web search; verify before relying)
 - **Neon Free:** 100 CU-hours/project/month, 1 GB storage/project; writes fail (no overage billing) if storage is exceeded. Older pages show smaller numbers.

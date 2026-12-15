@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15: cron-job.org is the primary scheduler
+- **What:** the owner set up cron-job.org to call GitHub `workflow_dispatch` for the slots (report 13:37, trade 14:37 then every 30 min to 20:37, close 20:47, learn 21:23, Mon-Fri UTC). GitHub's own `schedule:` is kept only as a backup. `pilot.yml`: dispatch input `job` is now a fixed choice (report, trade, close, learn) and an unknown value fails the run. I stopped my own laptop timer (it was a second timer).
+- **Why:** GitHub's cron produced 0 scheduled runs on 14-15 Dec (config checked: Actions enabled, workflow active, default branch main, valid cron). Autonomy cannot depend on a laptop.
+- **Double-trigger safety:** concurrency group (already there) + new run-level duplicate guard `run.recent_duplicate` (same-kind run finished OK within 20 min -> the second is skipped and says so; failed runs do not block a retry) + existing one-report-per-date guard + `client_order_id` + one decision per event. 4 new tests.
+- **Docs:** README, ARCHITECTURE (diagram + table), DEPLOYMENT, RUNBOOK, components map (JSON, SVG, PNG re-rendered). No token is in the repo.
+- **Observed:** the 13:37 slot ran from my timer (report sent), and a second `workflow_dispatch` at 13:42 skipped with "report already sent today" (idempotency working).
+
 ## 2026-12-15: report shows only a count for other senders
 - **What:** the evening report now says "N email(s) from other senders were ignored" with no domains. Deleted ~500 old `emails_log` rows of other senders (my own earlier over-logging of the inbox backlog); only squad_1 and test-sender rows are kept.
 - **Why:** the report goes to a shared address and the domain list (banks, newsletters) revealed what is in a real person's inbox. Stricter, not weaker: the matching test now also asserts the domain is absent.

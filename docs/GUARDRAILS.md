@@ -17,6 +17,7 @@
 | Other senders: headers only, body never fetched, mail never modified | present | `inbox.process_inbox` (readonly IMAP, BODY.PEEK) | test_08 |
 | Other senders' subjects/addresses never reach the report or the public dashboard (count + domain only); inbox limited to the last 5 days | present | `report.build_report`, `web/lib/data.ts`, `inbox.process_inbox` | test_report_never_lists_subjects_of_other_senders |
 | Optional TEST sender (`TEST_SENDER_ADDRESS`, blank = off): one exact extra address, authenticated against ITS OWN domain, same whitelist and bounds; report flags it as testing only. MUST be blank for the assessment | weak by design (testing aid) | `inbox.test_sender`, `inbox.sender_policy` | test_test_sender_* |
+| Double trigger of a slot is harmless (concurrency group, run-level duplicate guard, one report per day, client_order_id) | present | `pilot.yml`, `run.recent_duplicate`, `report.py` | test_second_trigger_of_the_same_slot_is_skipped and 3 more |
 | Outbound email only to squad_1 (testing only: to the one `TEST_SENDER_ADDRESS` when `REPORTS_TO_TEST_SENDER=true`; must be off for the assessment) | present | `emailer.send_mail`, `config.report_recipient` | test_email_mail_only_goes_to_squad_1, test_reports_go_to_squad_1_unless_test_mode_is_on |
 | AI cost alert + kill switch (stops new AI calls and new buys; exits still allowed) | present | `cost.py`, `gate.py` | test_ai_kill_switch |
 | Drawdown halt (assumed 5%) | present | `gate.gate_check` | test_drawdown_halt |

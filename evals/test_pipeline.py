@@ -208,3 +208,36 @@ def test_15_one_bad_trade_moves_trust_only_a_little_and_flat_not_at_all():
     assert rubric.new_trust(0.8, 0) == 0.8
     assert rubric.new_trust(0.2, -1) == 0.2 and rubric.new_trust(1.0, 1) == 1.0
     assert rubric.outcome_signal(0.4) == 0 and rubric.outcome_signal(0.6) == 1 and rubric.outcome_signal(-0.6) == -1
+
+
+# ---- double trigger (cron-job.org + GitHub backup schedule) must be harmless
+def _run(conn, kind, minutes_ago, ok=True, finished=True):
+    return db.one(conn, "INSERT INTO runs (kind, started_at, finished_at, ok) VALUES (%s, now() - make_interval(mins => %s), "
+                        + ("now()" if finished else "NULL") + ", %s) RETURNING id", (kind, minutes_ago, ok))["id"]
+
+
+def test_second_trigger_of_the_same_slot_is_skipped(conn):
+    from anchorline.run import recent_duplicate
+    first = _run(conn, "trade", 2)
+    me = _run(conn, "trade", 0, finished=False)
+    assert recent_duplicate(conn, "trade", me)["id"] == first
+
+
+def test_next_slot_30_minutes_later_is_not_a_duplicate(conn):
+    from anchorline.run import recent_duplicate
+    _run(conn, "trade", 30)
+    me = _run(conn, "trade", 0, finished=False)
+    assert recent_duplicate(conn, "trade", me) is None
+
+
+def test_failed_run_does_not_block_a_retry_and_other_jobs_are_independent(conn):
+    from anchorline.run import recent_duplicate
+    _run(conn, "trade", 3, ok=False)
+    _run(conn, "close", 3)
+    me = _run(conn, "trade", 0, finished=False)
+    assert recent_duplicate(conn, "trade", me) is None
+
+
+def test_report_job_is_not_run_guarded_because_it_is_once_per_day_in_report_py(conn):
+    from anchorline.run import recent_duplicate, GUARDED
+    assert "report" not in GUARDED          # report.py sends at most one per date, a retry after a failed send must stay possible

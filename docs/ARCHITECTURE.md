@@ -2,7 +2,9 @@
 
 ```mermaid
 flowchart LR
-  CRON[GitHub Actions cron] --> W[Worker python]
+  CRON[cron-job.org] -- workflow_dispatch --> GHA[GitHub Actions pilot.yml]
+  BACKUP[GitHub cron: backup only] -.-> GHA
+  GHA --> W[Worker python]
   NEWS[Alpaca news / SEC EDGAR 8-K / PR Newswire RSS / Fed RSS] --> W
   MAIL[Gmail IMAP read-only] --> W
   MKT[Alpaca market data] --> W
@@ -19,7 +21,7 @@ flowchart LR
 ## Components (all exist in code)
 | Component | Code | Choice | Core value? | Maintainer / if it fails / switching cost |
 |---|---|---|---|---|
-| Scheduler | `.github/workflows/pilot.yml` | GitHub Actions cron | No: buy | GitHub. A missed run = a later run catches up (idempotent); cost: low |
+| Scheduler | cron-job.org (primary) calls `workflow_dispatch` on `.github/workflows/pilot.yml`; GitHub's own cron lines are a backup | cron-job.org + GitHub Actions | No: buy | The owner (cron-job.org account) and GitHub. Why: GitHub's cron did not fire for this repo (0 scheduled runs, 14-15 Dec). A missed run = a later run catches up; a double trigger is harmless (concurrency group, run-level duplicate guard in `run.py`, one report per day, `client_order_id`). Switching cost: low (one HTTP call per slot). No token is stored in the repo |
 | Market data | `alpaca.py` | Alpaca data API (IEX real-time, SIP delayed bars) | No: buy | Alpaca. Failure = event skipped with a note; low |
 | Inbox | `inbox.py` | Gmail IMAP, read-only | No: buy | Google. Failure = loud note + report line; rules stay as they were |
 | Memory | `db.py`, migrations | Neon Postgres | No: buy | Neon. Failure = run fails loudly, no orders; medium |

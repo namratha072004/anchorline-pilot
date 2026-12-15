@@ -20,6 +20,19 @@ def finish_run(conn, rid, ok, error, notes):
     q(conn, "UPDATE runs SET finished_at=now(), ok=%s, error=%s, notes=%s WHERE id=%s", (ok, (error or "")[:1500] or None, "\n".join(notes)[:4000], rid))
 
 
+GUARDED = {"trade": 20, "close": 20, "learn": 20}     # kind -> minutes. Slots are 30 minutes apart, so a second trigger inside 20 is a duplicate.
+
+
+def recent_duplicate(conn, kind, rid, minutes=None):
+    """A finished OK run of the same kind that started within the slot window means this trigger is a duplicate
+    (cron-job.org and GitHub's backup schedule can both fire the same slot). Failed runs do not block a retry."""
+    minutes = minutes or GUARDED.get(kind)
+    if not minutes:
+        return None
+    return one(conn, "SELECT id, started_at FROM runs WHERE kind=%s AND ok=true AND finished_at IS NOT NULL AND id<>%s "
+                     "AND started_at > now() - make_interval(mins => %s) ORDER BY id DESC LIMIT 1", (kind, rid, minutes))
+
+
 def alert_halt(conn, msg):
     """Loud failure path for a paper-only breach: log, then email (best effort)."""
     try:
@@ -55,7 +68,10 @@ def main(argv=None):
         clock = alpaca.clock()
         rules = get_rules(work)
         ai = Gemini(conn, run_id=rid)                    # ai_calls always go to the real connection
-        if kind == "collect":
+        dup = None if force else recent_duplicate(conn, kind, rid)
+        if dup:
+            notes.add(f"skipped: duplicate trigger (same job already ran OK at {dup['started_at']:%H:%M} UTC, run {dup['id']})")
+        elif kind == "collect":
             do_inbox(work, rules, ai, notes)
             rules = get_rules(work)
             items, errs = news.collect(alpaca)

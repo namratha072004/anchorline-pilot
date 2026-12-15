@@ -1,16 +1,17 @@
 {
  "programme": "MESA PGP - AI and its Applications",
  "title": "End-term Build - Components Map",
- "caption": "Anchorline Capital: the News-Driven Paper-Trading Pilot (as built, 14 Dec 2026)",
+ "caption": "Anchorline Capital: the News-Driven Paper-Trading Pilot (as built, 15 Dec 2026)",
  "actors": [
   {
    "name": "Scheduler",
    "role": "Clock",
    "stage": "Trigger",
    "lines": [
-    "GitHub Actions cron: collect",
-    "13:00 UTC, report 13:30, trade",
-    "every 30 min, close, learn"
+    "cron-job.org -> GitHub Actions",
+    "workflow_dispatch: report 13:37,",
+    "trade every 30 min, close, learn",
+    "(GitHub cron = backup only)"
    ]
   },
   {

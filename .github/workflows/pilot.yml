@@ -1,4 +1,6 @@
 name: pilot
+# PRIMARY scheduler: cron-job.org -> workflow_dispatch (inputs.job = report|trade|close|learn). The cron lines below are only a BACKUP (GitHub's own schedule has not fired reliably).
+# Double triggers are harmless: concurrency group + run-level duplicate guard (run.py) + per-day report guard + client_order_id.
 # Cron is UTC. US is on EST in December: open 14:30 UTC, close 21:00 UTC. Cron can start late; code never assumes exact timing.
 on:
   schedule:
@@ -11,12 +13,14 @@ on:
     - cron: "7,37 15-20 * * 1-5"
     - cron: "47 20 * * 1-5"       # closing check: force time exits
     - cron: "23 21 * * 1-5"       # learner + snapshot
-  workflow_dispatch:
+  workflow_dispatch:                # PRIMARY trigger: cron-job.org calls the dispatches API (see docs/DEPLOYMENT.md). The schedule above is only a backup.
     inputs:
       job:
-        description: "collect | trade | close | learn | report | dryrun"
+        description: "Which job to run"
+        type: choice
         required: true
-        default: dryrun
+        default: report
+        options: [report, trade, close, learn]
 concurrency:
   group: pilot-run
   cancel-in-progress: false       # never kill a run that may be mid-order; the next one queues
@@ -55,6 +59,7 @@ jobs:
             "") J="${{ github.event.inputs.job }}";;
             *) J=trade;;
           esac
+          case "$J" in collect|report|trade|close|learn) ;; *) echo "unknown job '$J'"; exit 1;; esac
           echo "job=$J" >> "$GITHUB_OUTPUT"
       - name: Run
         working-directory: worker

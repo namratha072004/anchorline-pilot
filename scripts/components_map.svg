@@ -2,7 +2,7 @@
 <rect width="1770" height="1824" fill="#fff"/>
 <text x="34" y="48" font-size="18" fill="#667" >MESA PGP - AI and its Applications</text>
 <text x="34" y="88" font-size="32" font-weight="700" fill="#14181f">End-term Build - Components Map</text>
-<text x="34" y="122" font-size="20" font-weight="700" fill="#14181f">Anchorline Capital: the News-Driven Paper-Trading Pilot (as built, 14 Dec 2026)</text>
+<text x="34" y="122" font-size="20" font-weight="700" fill="#14181f">Anchorline Capital: the News-Driven Paper-Trading Pilot (as built, 15 Dec 2026)</text>
 <defs><marker id="a" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#667085"/></marker></defs>
 <rect x="16" y="150" width="1738" height="58" fill="#1f2a3d"/>
 <text x="134.0" y="186" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Actor</text>
@@ -17,9 +17,10 @@
 <text x="134.0" y="279.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Scheduler</text>
 <text x="134.0" y="307.0" fill="#9aa7bd" font-size="16" text-anchor="middle">Clock</text>
 <rect x="268.5" y="227.0" width="220" height="108" rx="10" fill="#e0e3ff" stroke="#6d5be0" stroke-width="3"/>
-<text x="378.5" y="261.0" font-size="15" fill="#14181f" text-anchor="middle">GitHub Actions cron: collect</text>
-<text x="378.5" y="282.0" font-size="15" fill="#14181f" text-anchor="middle">13:00 UTC, report 13:30, trade</text>
-<text x="378.5" y="303.0" font-size="15" fill="#14181f" text-anchor="middle">every 30 min, close, learn</text>
+<text x="378.5" y="250.0" font-size="15" fill="#14181f" text-anchor="middle">cron-job.org -> GitHub Actions</text>
+<text x="378.5" y="272.0" font-size="15" fill="#14181f" text-anchor="middle">workflow_dispatch: report 13:37,</text>
+<text x="378.5" y="294.0" font-size="15" fill="#14181f" text-anchor="middle">trade every 30 min, close, learn</text>
+<text x="378.5" y="316.0" font-size="15" fill="#14181f" text-anchor="middle">(GitHub cron = backup only)</text>
 <rect x="16" y="354" width="1738" height="146" fill="#eaf3ff"/>
 <rect x="16" y="354" width="236" height="146" fill="#1f2a3d"/>
 <text x="134.0" y="425.0" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">Market data</text>
