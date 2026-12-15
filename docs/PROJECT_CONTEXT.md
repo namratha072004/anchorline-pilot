@@ -31,13 +31,17 @@ Scheduler (GitHub Actions) → Market data (Alpaca) · Inbox (Gmail IMAP) → Me
 - Gemini keys from one Google project share one quota; failover to key 2/3 only helps across projects.
 - Unverified: GitHub cron lateness, Vercel Hobby function duration, Neon limits (taken from docs search).
 - Risk: 20 completed trades in a 5-day window with 3-day holds may be unreachable; the system will not lower its bar.
-- Privacy decisions: the mailbox is a real person's inbox. Only the last 5 days are looked at; other senders are logged as headers, shown on the public dashboard as sender domain only (no subject), and in the report as a count + domains. Gaps: no sector data source (the AI states a sector; sector rules rely on it); the inbox handler is not live-tested; GlobeNewswire/Business Wire not usable.
+- Privacy decisions: the mailbox is a real person's inbox. Only the last 5 days are looked at; other senders are logged as headers, shown on the public dashboard as sender domain only (no subject), and in the report as a count only. Gaps: no sector data source (the AI states a sector; sector rules rely on it); the inbox handler was live-tested once on 15 Dec from the test sender (cap change applied) but not with real squad_1 mail; GlobeNewswire/Business Wire not usable.
 
 ## Keys (names only)
 `ALPACA_KEY_ID`, `ALPACA_SECRET_KEY`, `ALPACA_TRADING_BASE_URL`, `ALPACA_DATA_BASE_URL`, `GEMINI_API_KEY_1/2/3` (or `GEMINI_API_KEY`), `DATABASE_URL`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`, `SEC_USER_AGENT`.
 
 ## company.md / icp.md
 Not applicable (internal tool).
+
+## Testing mode (REMOVE before submitting)
+- `TEST_SENDER_ADDRESS` (a personal Gmail) acts as Karthik; `REPORTS_TO_TEST_SENDER=true` sends reports and replies to it instead of squad_1. The cap was changed to 15% by test email: email 10% back. To end testing: blank both in `.env`, delete both GitHub secrets, reset the cap to 10%.
+- GitHub's own cron has not fired for this repo (observed 14-15 Dec); a local backup dispatcher triggers `workflow_dispatch` at the same times while the Mac stays on.
 
 ## Session handoff
 - Repo: github.com/namratha072004/anchorline-pilot (private). Neon project `anchorline-pilot` (aws-us-east-1). Vercel project `anchorline-pilot` (root `web`).

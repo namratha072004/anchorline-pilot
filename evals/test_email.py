@@ -186,7 +186,7 @@ def test_email_mail_only_goes_to_squad_1(monkeypatch):
 
 
 def test_report_never_lists_subjects_of_other_senders(conn, rules):
-    """The mailbox is a real person's inbox and the report is shared: other senders appear as counts and domains only."""
+    """The mailbox is a real person's inbox and the report is shared: other senders appear as a count only."""
     from anchorline import report
     db.q(conn, "INSERT INTO emails_log (message_id, from_addr, subject, action_taken, reason) VALUES ('<a>','bank@example.com','Your salary credit SECRET-SUBJECT','ignored','x')")
     db.q(conn, "INSERT INTO emails_log (message_id, from_addr, subject, action_taken, reason) VALUES ('<b>','squad_1@pg27.mesaschool.co','Pilot change','applied','[ai] Applied: hold_days = 2')")
