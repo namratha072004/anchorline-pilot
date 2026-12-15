@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15: report shows only a count for other senders
+- **What:** the evening report now says "N email(s) from other senders were ignored" with no domains. Deleted ~500 old `emails_log` rows of other senders (my own earlier over-logging of the inbox backlog); only squad_1 and test-sender rows are kept.
+- **Why:** the report goes to a shared address and the domain list (banks, newsletters) revealed what is in a real person's inbox. Stricter, not weaker: the matching test now also asserts the domain is absent.
+
 ## 2026-12-15: reports go to the test address while testing
 - **What:** `REPORTS_TO_TEST_SENDER=true` (env / GitHub secret, blank = off) makes reports and email replies go to `TEST_SENDER_ADDRESS` instead of squad_1. `config.report_recipient()` is the single place that decides; `emailer.send_mail` refuses any other address (and refuses squad_1 while test mode is on). squad_1 can still change rules (inbox unchanged).
 - **Why:** the user cannot read squad_1 (the professor's test address), so no one could see reports or replies during testing. User instruction: use only the two own Gmails for now, switch back at submission.

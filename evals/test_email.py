@@ -194,7 +194,7 @@ def test_report_never_lists_subjects_of_other_senders(conn, rules):
         def account(self): return {"equity": "100000", "cash": "100000"}
     body, _ = report.build_report(conn, A(), rules)
     assert "SECRET-SUBJECT" not in body and "bank@example.com" not in body
-    assert "1 email(s) from other senders were ignored" in body and "example.com (1)" in body
+    assert "1 email(s) from other senders were ignored" in body and "example.com" not in body      # count only: not even the domain
     assert "Pilot change" in body and "Applied: hold_days = 2" in body
 
 
