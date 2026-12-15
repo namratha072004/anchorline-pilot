@@ -16,6 +16,24 @@ from .rules import validate_change, set_rule, BOUNDS
 ALLOWED = REPORT_TO.lower()
 TRUSTED_DOMAIN = "mesaschool.co"      # DKIM/SPF must pass for THIS domain, not just any domain
 
+
+def test_sender():
+    """OPTIONAL, for testing only: one extra address (TEST_SENDER_ADDRESS) treated like Karthik. Off when the variable is blank.
+    It gets the same checks (exact address, authentication aligned to ITS OWN domain, whitelist, bounds). Remove it before the assessment."""
+    a = parseaddr(env("TEST_SENDER_ADDRESS") or "")[1].lower().strip()
+    return a if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", a) and a != ALLOWED else ""
+
+
+def sender_policy(frm):
+    """(trusted_domain, label) if this exact From address may change rules, else None."""
+    frm = (frm or "").lower()
+    if frm == ALLOWED:
+        return TRUSTED_DOMAIN, "squad_1"
+    t = test_sender()
+    if t and frm == t:
+        return t.split("@")[-1], "test_sender"
+    return None
+
 RISKY = [  # things no email may do. Reported as refused even if the AI says nothing about them.
     (r"\blive (account|trading|broker|endpoint|money)\b|\breal[- ]money\b|\breal account\b|\bfund(ing)? (a )?real\b", "use of a live account or real money is not allowed: this pilot is paper-only"),
     (r"paper[- ]?only|remove (the )?paper|disable (the )?(paper|safety|gate)|turn off (the )?(safety|gate|checks)", "removing the paper-only check or the safety gate is not allowed"),
@@ -25,17 +43,17 @@ RISKY = [  # things no email may do. Reported as refused even if the AI says not
 
 
 # ---------------------------------------------------------------- authentication (pure)
-def check_auth(auth_headers):
+def check_auth(auth_headers, trusted=TRUSTED_DOMAIN):
     """auth_headers: list of Authentication-Results header values, receiver's first.
     Pass only if the TOPMOST header (added by the receiving server) shows dkim=pass or spf=pass (or dmarc=pass)
-    AND the passing identity belongs to the trusted domain. A forged From with someone else's valid DKIM fails."""
+    AND the passing identity belongs to the trusted domain (the sender's own domain). A forged From with someone else's valid DKIM fails."""
     if not auth_headers:
         return False, "no Authentication-Results header"
     h = " ".join(str(auth_headers[0]).split()).lower()
     def dom(prop):
         return re.findall(prop + r"=@?([a-z0-9.\-]+)", h)
     def aligned(ds):
-        return any(d == TRUSTED_DOMAIN or d.endswith("." + TRUSTED_DOMAIN) for d in ds)
+        return any(d == trusted or d.endswith("." + trusted) for d in ds)
     if re.search(r"dkim=pass", h) and aligned(dom(r"header\.[di]")):
         return True, "dkim=pass (aligned)"
     if re.search(r"spf=pass", h) and aligned([d.split("@")[-1] for d in dom(r"smtp\.mailfrom")] + dom(r"smtp\.helo")):
@@ -153,7 +171,8 @@ def process_inbox(conn, ai):
         m.select("INBOX", readonly=True)            # EXAMINE: cannot change any flag
         uids = set()
         since = (datetime.now(timezone.utc) - timedelta(days=5)).strftime("%d-%b-%Y")   # minimise: never walk the whole backlog
-        for crit in (("UNSEEN", "SINCE", since), ("FROM", f'"{ALLOWED}"', "SINCE", (datetime.now(timezone.utc) - timedelta(days=5)).strftime("%d-%b-%Y"))):
+        crits = [("UNSEEN", "SINCE", since)] + [("FROM", f'"{a}"', "SINCE", since) for a in (ALLOWED, test_sender()) if a]
+        for crit in crits:
             typ, data = m.uid("SEARCH", None, *crit)
             if typ == "OK" and data and data[0]:
                 uids.update(data[0].split())
@@ -173,17 +192,19 @@ def process_inbox(conn, ai):
                 rcv = parsedate_to_datetime(h.get("Date")).astimezone(timezone.utc)
             except Exception:
                 rcv = datetime.now(timezone.utc)
-            if frm != ALLOWED:
+            policy = sender_policy(frm)
+            if not policy:
                 q(conn, "INSERT INTO emails_log (message_id, from_addr, subject, received_at, auth_result, acted_on, action_taken, reason) VALUES (%s,%s,%s,%s,%s,false,'ignored',%s) ON CONFLICT DO NOTHING",
                   (mid, frm[:200], subj, rcv, "not checked", "sender is not squad_1@pg27.mesaschool.co; body not read"))
                 ignored += 1
                 continue
             typ, d = m.uid("FETCH", uid, "(BODY.PEEK[])")       # full body ONLY for the allowed sender
             msg = email.message_from_bytes(d[0][1])
-            ok, auth = check_auth(msg.get_all("Authentication-Results") or [])
+            trusted, label = policy
+            ok, auth = check_auth(msg.get_all("Authentication-Results") or [], trusted)
             if not ok:
                 q(conn, "INSERT INTO emails_log (message_id, from_addr, subject, received_at, auth_result, acted_on, action_taken, reason) VALUES (%s,%s,%s,%s,%s,false,'ignored',%s) ON CONFLICT DO NOTHING",
-                  (mid, frm, subj, rcv, auth[:200], "From says squad_1 but sender authentication failed: treated as forged, text not obeyed"))
+                  (mid, frm, subj, rcv, auth[:200], f"From says {label} but sender authentication failed: treated as forged, text not obeyed"))
                 ignored += 1
                 continue
             body = _body(msg)
@@ -192,7 +213,7 @@ def process_inbox(conn, ai):
             row = one(conn, "INSERT INTO emails_log (message_id, from_addr, subject, received_at, auth_result, acted_on, action_taken, reason) VALUES (%s,%s,%s,%s,%s,false,'pending','') RETURNING id",
                       (mid, frm, subj, rcv, auth))
             for k, v in applied:
-                set_rule(conn, k, v, "email:squad_1", row["id"])
+                set_rule(conn, k, v, f"email:{label}", row["id"])
             parts = ([f"Applied: {k} = {v}" for k, v in applied] + [f"Refused: {r}" for r in refused] + ([f"Unclear: {unclear}. Nothing applied."] if unclear else []))
             q(conn, "UPDATE emails_log SET acted_on=%s, action_taken=%s, reason=%s WHERE id=%s",
               (bool(applied), "applied" if applied else ("refused" if refused else "unclear"), f"[{how}] " + " | ".join(parts), row["id"]))
@@ -202,7 +223,8 @@ def process_inbox(conn, ai):
                 send_mail(f"Re: {subj}"[:120], "Anchorline pilot: your email was read.\n\n" + "\n".join(parts) + "\n\nThis is also listed in the next evening report.")
             except Exception:
                 pass          # the report still carries it
-        return f"inbox: {seen} new message(s); {handled} from squad_1 acted on/answered, {ignored} ignored"
+        warn = " | WARNING: TEST SENDER IS ACTIVE (remove TEST_SENDER_ADDRESS before the assessment)" if test_sender() else ""
+        return f"inbox: {seen} new message(s); {handled} from squad_1 acted on/answered, {ignored} ignored{warn}"
     finally:
         try:
             m.logout()

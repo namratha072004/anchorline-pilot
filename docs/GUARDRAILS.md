@@ -16,6 +16,7 @@
 | Only verified squad_1 email changes rules; bounds + whitelist in code | present | `inbox.py`, `rules.BOUNDS` | test_08-10, 17 |
 | Other senders: headers only, body never fetched, mail never modified | present | `inbox.process_inbox` (readonly IMAP, BODY.PEEK) | test_08 |
 | Other senders' subjects/addresses never reach the report or the public dashboard (count + domain only); inbox limited to the last 5 days | present | `report.build_report`, `web/lib/data.ts`, `inbox.process_inbox` | test_report_never_lists_subjects_of_other_senders |
+| Optional TEST sender (`TEST_SENDER_ADDRESS`, blank = off): one exact extra address, authenticated against ITS OWN domain, same whitelist and bounds; report flags it as testing only. MUST be blank for the assessment | weak by design (testing aid) | `inbox.test_sender`, `inbox.sender_policy` | test_test_sender_* |
 | Outbound email only to squad_1 | present | `emailer.send_mail` | test_email_mail_only_goes_to_squad_1 |
 | AI cost alert + kill switch (stops new AI calls and new buys; exits still allowed) | present | `cost.py`, `gate.py` | test_ai_kill_switch |
 | Drawdown halt (assumed 5%) | present | `gate.gate_check` | test_drawdown_halt |

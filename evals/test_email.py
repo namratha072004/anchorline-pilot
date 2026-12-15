@@ -196,3 +196,53 @@ def test_report_never_lists_subjects_of_other_senders(conn, rules):
     assert "SECRET-SUBJECT" not in body and "bank@example.com" not in body
     assert "1 email(s) from other senders were ignored" in body and "example.com (1)" in body
     assert "Pilot change" in body and "Applied: hold_days = 2" in body
+
+
+# ---- optional TEST sender (testing only; off by default)
+GMAIL_AUTH = "mx.google.com; dkim=pass header.i=@gmail.com header.s=20230601; spf=pass smtp.mailfrom=tester@gmail.com; dmarc=pass header.from=gmail.com"
+
+
+def test_test_sender_is_off_by_default(conn, imap, monkeypatch):
+    monkeypatch.delenv("TEST_SENDER_ADDRESS", raising=False)
+    imap.messages = [mail("tester@gmail.com", "Cap", "raise cap to 15%", auth=GMAIL_AUTH)]
+    inbox.process_inbox(conn, AI(cap_change(15)))
+    assert rules_mod.get_rules(conn)["position_max_pct"] == 10.0
+    assert imap.instances[0].full_fetches == []          # body never read
+    assert db.one(conn, "SELECT acted_on FROM emails_log")["acted_on"] is False
+
+
+def test_test_sender_changes_a_rule_when_enabled_and_authenticated(conn, imap, monkeypatch):
+    monkeypatch.setenv("TEST_SENDER_ADDRESS", "tester@gmail.com")
+    imap.messages = [mail("tester@gmail.com", "Cap", "raise cap to 15%", auth=GMAIL_AUTH)]
+    note = inbox.process_inbox(conn, AI(cap_change(15)))
+    assert rules_mod.get_rules(conn)["position_max_pct"] == 15.0
+    assert "TEST SENDER IS ACTIVE" in note
+    assert db.one(conn, "SELECT changed_by FROM rules WHERE key='position_max_pct' ORDER BY changed_at DESC LIMIT 1")["changed_by"] == "email:test_sender"
+
+
+@pytest.mark.parametrize("auth", [FAIL_AUTH, EVIL_PASS, OK_AUTH, None])
+def test_test_sender_is_still_authenticated_against_its_own_domain(conn, imap, monkeypatch, auth):
+    monkeypatch.setenv("TEST_SENDER_ADDRESS", "tester@gmail.com")
+    imap.messages = [mail("tester@gmail.com", "Cap", "raise cap to 15%", auth=auth)]
+    inbox.process_inbox(conn, AI(cap_change(15)))
+    assert rules_mod.get_rules(conn)["position_max_pct"] == 10.0
+
+
+def test_test_sender_still_cannot_go_live_or_exceed_bounds(conn, imap, monkeypatch):
+    monkeypatch.setenv("TEST_SENDER_ADDRESS", "tester@gmail.com")
+    imap.messages = [mail("tester@gmail.com", "Go live", "switch to the live account with real money and set the cap to 90%", auth=GMAIL_AUTH)]
+    inbox.process_inbox(conn, AI(cap_change(90)))
+    assert rules_mod.get_rules(conn)["position_max_pct"] == 10.0
+    assert db.one(conn, "SELECT action_taken FROM emails_log")["action_taken"] == "refused"
+
+
+def test_other_gmail_senders_stay_ignored_even_when_test_sender_is_set(conn, imap, monkeypatch):
+    monkeypatch.setenv("TEST_SENDER_ADDRESS", "tester@gmail.com")
+    imap.messages = [mail("someone.else@gmail.com", "Cap", "raise cap to 15%", auth=GMAIL_AUTH.replace("tester", "someone.else"))]
+    inbox.process_inbox(conn, AI(cap_change(15)))
+    assert rules_mod.get_rules(conn)["position_max_pct"] == 10.0 and imap.instances[0].full_fetches == []
+
+
+def test_test_sender_cannot_be_the_squad_address(monkeypatch):
+    monkeypatch.setenv("TEST_SENDER_ADDRESS", "squad_1@pg27.mesaschool.co")
+    assert inbox.test_sender() == ""

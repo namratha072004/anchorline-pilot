@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15: optional test sender
+- **What:** `TEST_SENDER_ADDRESS` (env, blank by default) lets ONE extra exact address act like Karthik for testing the email path. `inbox.sender_policy` decides who may change rules; `check_auth` takes the trusted domain, so the test address must pass DKIM/SPF/DMARC for its own domain (gmail.com), never for another. Same whitelist, bounds and risky-phrase refusals. Report shows it as "TEST SENDER (testing only)"; inbox note warns while active; rule source is `email:test_sender`.
+- **Why:** the user wants to test the email path from a second Gmail before the real squad_1 mail arrives.
+- **Risk / how to undo:** while set, that one address can change rules. Blank it in `.env`, delete the GitHub secret `TEST_SENDER_ADDRESS` before the assessment. Replies and reports still go only to squad_1.
+- **Tests:** 6 new (off by default; works when set and authenticated; fails with wrong-domain or failed auth; cannot go live or exceed bounds; other Gmail senders still ignored; cannot equal the squad address).
+
 ## 2026-12-14: first build
 - **What:** repo, Neon project and schema, Vercel project; worker pipeline (collect → filter → Gemini judge → score → safety gate → Alpaca paper order → log), exits (time, -3%, +4%), learner, inbox handler (squad_1 only, DKIM/SPF aligned, whitelist + bounds), evening report, GitHub Actions schedules, 3-page dashboard (light/dark), evals, docs, components map redrawn as built.
 - **Why:** pilot window had already started; trading loop first, then email, dashboard, docs.

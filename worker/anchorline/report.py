@@ -46,10 +46,12 @@ def build_report(conn, alpaca, rules, now=None):
     # ---- emails
     em = q(conn, "SELECT * FROM emails_log WHERE reported=false ORDER BY id")
     L.append("\nEMAILS read since the last report:")
-    mine = [e for e in em if (e["from_addr"] or "").lower() == "squad_1@pg27.mesaschool.co"]
+    from .inbox import sender_policy
+    mine = [e for e in em if sender_policy(e["from_addr"])]
     others = [e for e in em if e not in mine]
     for e in mine:
-        L.append(f"- from {e['from_addr']}, \"{e['subject']}\": {e['action_taken']}. {e['reason']}")
+        who = e["from_addr"] if sender_policy(e["from_addr"])[1] == "squad_1" else "TEST SENDER (testing only)"
+        L.append(f"- from {who}, \"{e['subject']}\": {e['action_taken']}. {e['reason']}")
     if others:
         # Privacy: the mailbox is a person's real inbox, and this report is shared. Other senders: count + domains only, never subjects.
         doms = {}
