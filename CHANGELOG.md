@@ -75,3 +75,10 @@
 - **What:** repo-local git author is now the GitHub noreply address of `namratha072004`; this commit is the first with it.
 - **Why:** Vercel blocked every deploy since ~16:00 UTC on 15 Dec ("couldn't find a Git account for the commit author"): the old author was a Mac hostname address linked to no account. `DATABASE_URL` was added to Vercel by the owner at ~10:30 UTC.
 - **How:** `git config user.email/name` (local only), no history rewritten.
+
+## 16 Dec 2026, Part B (no change to trading rules) and Proposal A
+- **Duplicate-run guard 20 -> 4 minutes** (`worker/anchorline/run.py`, `GUARDED`): a 10-minute cadence is no longer skipped; a double-fire of one slot still is. New test.
+- **/karthik Emails table:** any sender other than squad_1 now shows only "other sender" (no domain, subject or auth header) (`web/lib/data.ts`).
+- **README:** trade-count vs quality trade-off.
+- **docs/PROPOSAL_A.md:** proposals A1-A5 plus broker-side stop analysis. Proposals only; nothing applied, awaiting owner approval.
+- Stop-loss/take-profit are already checked at the start of every `trade` run (`check_exits`).

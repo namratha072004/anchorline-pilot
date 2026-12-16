@@ -223,6 +223,15 @@ def test_second_trigger_of_the_same_slot_is_skipped(conn):
     assert recent_duplicate(conn, "trade", me)["id"] == first
 
 
+def test_runs_10_minutes_apart_are_both_executed_but_a_double_fire_3_minutes_apart_is_skipped(conn):
+    from anchorline.run import recent_duplicate
+    _run(conn, "trade", 10)
+    me = _run(conn, "trade", 0, finished=False)
+    assert recent_duplicate(conn, "trade", me) is None        # a 10-minute cadence must not be skipped
+    near = _run(conn, "trade", 3)
+    assert recent_duplicate(conn, "trade", me)["id"] == near   # a double-fire of one slot still is
+
+
 def test_next_slot_30_minutes_later_is_not_a_duplicate(conn):
     from anchorline.run import recent_duplicate
     _run(conn, "trade", 30)

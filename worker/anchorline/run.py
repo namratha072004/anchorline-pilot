@@ -20,7 +20,7 @@ def finish_run(conn, rid, ok, error, notes):
     q(conn, "UPDATE runs SET finished_at=now(), ok=%s, error=%s, notes=%s WHERE id=%s", (ok, (error or "")[:1500] or None, "\n".join(notes)[:4000], rid))
 
 
-GUARDED = {"trade": 20, "close": 20, "learn": 20}     # kind -> minutes. Slots are 30 minutes apart, so a second trigger inside 20 is a duplicate.
+GUARDED = {"trade": 4, "close": 4, "learn": 4}        # kind -> minutes. Slots may be as close as 10 minutes, so only a second trigger inside 4 minutes (a double-fire of one slot) is a duplicate.
 
 
 def recent_duplicate(conn, kind, rid, minutes=None):
