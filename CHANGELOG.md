@@ -70,3 +70,8 @@
 - **Why:** a change email waited up to 30 min (next trade run) before being applied and answered; the owner found that slow.
 - **How:** the owner adds one cron-job.org timer (see docs/DEPLOYMENT.md). I did not touch the cron-job.org account. The `job` choice list now has a 5th value, `inbox`, which the owner's "exactly four values" note did not cover: flagged for the owner.
 - **Also:** processed the pending 10% email by hand with the same `process_inbox` code (rules id 28, email 826, 18:48 UTC).
+
+## 16 Dec 2026, commit author fixed for Vercel
+- **What:** repo-local git author is now the GitHub noreply address of `namratha072004`; this commit is the first with it.
+- **Why:** Vercel blocked every deploy since ~16:00 UTC on 15 Dec ("couldn't find a Git account for the commit author"): the old author was a Mac hostname address linked to no account. `DATABASE_URL` was added to Vercel by the owner at ~10:30 UTC.
+- **How:** `git config user.email/name` (local only), no history rewritten.
