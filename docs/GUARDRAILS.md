@@ -19,7 +19,7 @@
 | Optional TEST sender (`TEST_SENDER_ADDRESS`, blank = off): one exact extra address, authenticated against ITS OWN domain, same whitelist and bounds; report flags it as testing only. MUST be blank for the assessment | weak by design (testing aid) | `inbox.test_sender`, `inbox.sender_policy` | test_test_sender_* |
 | Only an article-level link can open a trade (category/tag/search/listing pages refused at ingest and at the gate) | present | `links.is_article_url`, `news.store`, `gate.gate_check` | test_18_* , test_event_with_a_listing_page_link_is_filtered_and_never_judged |
 | Double trigger of a slot is harmless (concurrency group, run-level duplicate guard, one report per day, client_order_id) | present | `pilot.yml`, `run.recent_duplicate`, `report.py` | test_second_trigger_of_the_same_slot_is_skipped and 3 more |
-| Outbound email only to squad_1 (testing only: to the one `TEST_SENDER_ADDRESS` when `REPORTS_TO_TEST_SENDER=true`; must be off for the assessment) | present | `emailer.send_mail`, `config.report_recipient` | test_email_mail_only_goes_to_squad_1, test_reports_go_to_squad_1_unless_test_mode_is_on |
+| Outbound email only to squad_1 (the optional test recipient is OFF since 16 Dec 2026: secrets deleted) | present | `emailer.send_mail`, `config.report_recipient` | test_email_mail_only_goes_to_squad_1, test_reports_go_to_squad_1_unless_test_mode_is_on |
 | AI cost alert + kill switch (stops new AI calls and new buys; exits still allowed) | present | `cost.py`, `gate.py` | test_ai_kill_switch |
 | Drawdown halt (assumed 5%) | present | `gate.gate_check` | test_drawdown_halt |
 | Idempotent orders | present | `client_order_id = anch-<decision>-buy/sell`, UNIQUE event | test_event_never_judged_twice |

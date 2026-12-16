@@ -24,3 +24,9 @@ Right now 273 fresh events (under 24 h old) are waiting unjudged; only about 34 
 ## Recommendation (no change applied)
 1. Run at a 10-minute cadence so the existing queue is judged (222 judgements a day instead of 78).
 2. If anything is added, add 8-K exhibit text for Items 2.02/1.01/2.01 first: it turns about 23 contentless filings a day into judgeable events without lowering the 7.0 bar.
+
+
+## Update 16 Dec 2026 (afternoon): built
+- 8-K press-release text for Items 1.01 / 2.01 / 2.02 is now read at judging time (`news.fetch_filing_text`): the EX-99.x exhibit, else the 8-K body from its first Item; sec.gov only; failure is reported and the header is judged. Tested on 6 real filings (6 of 6 returned the actual release).
+- Found while doing it: the summary text of every item (Alpaca, PR Newswire) was collected but never stored, so the AI saw headlines only. Migration `002_news_summary.sql` adds `news_events.summary`; summaries are now stored (up to 1,500 chars) and sent to the judge (up to 1,800 chars).
+- Ranking: tier 0 (earnings, FDA approvals, M&A, contracts/awards, SEC items 1.01/2.01/2.02) first, routine analyst rating/price-target notes last (the old ranking boosted "upgrade", which was backwards).

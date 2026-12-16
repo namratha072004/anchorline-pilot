@@ -7,8 +7,9 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+import time
 import requests
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 from .config import env
 from .db import q, one
 
@@ -119,6 +120,50 @@ def fetch_sec(session):
     return out
 
 
+def _plain(markup):
+    markup = re.sub(r"(?is)<ix:header>.*?</ix:header>|<script.*?</script>|<style.*?</style>", " ", markup)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", markup))).strip()
+
+
+def fetch_filing_text(index_url, session=None, max_chars=1800):
+    """Text of the press release (exhibit EX-99.x) inside an SEC 8-K, else the 8-K body from its first Item. '' on any failure.
+    Read-only, sec.gov only. The text is DATA for the judge, never instructions."""
+    session = session or requests.Session()
+    try:
+        if urlparse(index_url).netloc.lower() not in ("www.sec.gov", "sec.gov"):
+            return ""
+        idx = _get(index_url, session).text
+        exhibit = body = None
+        for tr in re.findall(r"(?is)<tr.*?</tr>", idx):
+            cells = re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", tr)
+            link = re.search(r'href="([^"]+)"', cells[2]) if len(cells) >= 4 else None
+            if not link:
+                continue
+            kind = re.sub(r"<[^>]+>", "", cells[3]).strip().upper()
+            href = link.group(1).split("doc=", 1)[-1]          # inline-XBRL viewer links wrap the real path in ?doc=
+            if kind.startswith("EX-99") and not exhibit:
+                exhibit = href
+            elif kind == "8-K" and not body:
+                body = href
+        pick = exhibit or body
+        if not pick:
+            return ""
+        url = urljoin("https://www.sec.gov", pick)
+        if urlparse(url).netloc.lower() not in ("www.sec.gov", "sec.gov"):
+            return ""
+        time.sleep(0.15)                                          # SEC fair-access: well under 10 requests a second
+        text = _plain(_get(url, session).text)
+        if not exhibit:                                           # skip the cover page: start at the first Item
+            m = re.search(r"Item\s+(1\.01|2\.01|2\.02)\b", text)
+            text = text[m.start():] if m else text
+        if exhibit and text.upper().startswith("EX-99"):           # drop the "EX-99.1 2 file.htm" header the SEC viewer prepends
+            m = re.search(r"(?i)exhibit\s+99\.\d", text[:200])
+            text = text[m.end():].strip() if m else text
+        return text[:max_chars]
+    except Exception:
+        return ""
+
+
 def fetch_rss(url, source, session, want_ticker=True):
     root = ET.fromstring(_get(url, session).content)
     out = []
@@ -188,9 +233,10 @@ def store(conn, items):
                 if same_story(it["headline"], oh):     # same story from another source: judged once
                     status, reason = "duplicate", f"same story as event {oid}"
                     break
-        row = one(conn, """INSERT INTO news_events (source_id, ticker, headline, url, published_at, raw_hash, story_key, status, filter_reason)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (raw_hash) DO NOTHING RETURNING id""",
-                  (src[publisher_source(it["url"], it["source"])], it["ticker"], it["headline"][:500], it["url"], it["published_at"], h, it["ticker"], status, reason))
+        row = one(conn, """INSERT INTO news_events (source_id, ticker, headline, url, published_at, raw_hash, story_key, status, filter_reason, summary)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (raw_hash) DO NOTHING RETURNING id""",
+                  (src[publisher_source(it["url"], it["source"])], it["ticker"], it["headline"][:500], it["url"], it["published_at"], h, it["ticker"], status, reason,
+                   (it.get("summary") or "")[:1500] or None))
         if row and it["ticker"]:
             recent.setdefault(it["ticker"], []).append((row["id"], it["headline"]))
         if row and status == "new":

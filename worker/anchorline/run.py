@@ -90,7 +90,9 @@ def main(argv=None):
                 for e in errs:
                     notes.add("SOURCE ERROR " + e)
                 notes.add(f"collected {len(items)} items; stored {len(news.store(work, items))} new")
-                trader.process_news(work, alpaca, ai, rules, clock, rid, notes, dry_run=dry)
+                allowance = trader.judge_allowance(work, rules, clock)
+                notes.add(f"AI pacing: up to {allowance} events judged this run")
+                trader.process_news(work, alpaca, ai, rules, clock, rid, notes, dry_run=dry, allowance=allowance)
                 trader.snapshot(work, alpaca, clock)
         elif kind == "close":
             if not clock["is_open"]:

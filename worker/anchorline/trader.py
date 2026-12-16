@@ -1,5 +1,7 @@
 """One trading cycle: exits -> news -> filter -> AI -> score -> safety gate -> Alpaca paper order -> log."""
 from __future__ import annotations
+import re
+import math
 from datetime import datetime, timezone, date, timedelta
 from .alpaca import Alpaca, AlpacaError, shares_for
 from .config import assert_paper
@@ -176,21 +178,45 @@ def prefilter(conn, rules, now, notes):
         else:
             e["age_hours"] = rubric.age_hours(e["published_at"], now)
             # Ordering only (never a buy/skip decision): spend the limited AI calls on items with substance first.
+            e["tier"] = rubric.catalyst_tier(e["headline"], e["source"])
             e["prio"] = e["trust_score"] * rubric.freshness_score(e["age_hours"], lim) * rubric.catalyst_hint(e["headline"], e["source"])
             cands.append(e)
-    cands.sort(key=lambda x: -x["prio"])
+    cands.sort(key=lambda x: (x["tier"], -x["prio"]))      # earnings/FDA/M&A/contracts/material 8-Ks first, routine analyst notes last
     return cands
 
 
-def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False):
+def judge_allowance(conn, rules, clock, now=None):
+    """How many events this run may send to the AI: the AI budget still unspent, spread over the runs left before the close, capped by the per-run ceiling.
+    Judging stops at (kill level - reserve), so the kill-switch can never switch buying off early in the session."""
+    now = now or datetime.now(timezone.utc)
+    ceiling = int(rules["max_judgements_per_run"])
+    usable = int(rules["ai_daily_request_budget"] * rules["ai_kill_pct"] / 100 * (1 - rules.get("ai_reserve_pct", 10.0) / 100))
+    left = usable - ai_status(conn, rules)["calls_today"]
+    if left <= 0:
+        return 0
+    try:
+        mins_left = max(0.0, (datetime.fromisoformat(str(clock["next_close"])) - now).total_seconds() / 60)
+    except (KeyError, ValueError, TypeError):
+        mins_left = 390.0                                           # unknown: assume a full session
+    starts = [r["started_at"] for r in q(conn, "SELECT started_at FROM runs WHERE kind='trade' AND started_at >= date_trunc('day', now() AT TIME ZONE 'UTC') ORDER BY started_at")]
+    gaps = sorted((b - a).total_seconds() / 60 for a, b in zip(starts, starts[1:]) if (b - a).total_seconds() < 5400)
+    interval = min(60.0, max(5.0, gaps[len(gaps) // 2])) if len(gaps) >= 3 else float(rules.get("run_interval_minutes", 10))
+    runs_left = max(1, math.ceil(mins_left / interval))
+    return max(1, min(ceiling, math.ceil(left / runs_left)))
+
+
+def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False, allowance=None):
     now = datetime.now(timezone.utc)
+    allowance = rules["max_judgements_per_run"] if allowance is None else allowance
     cands = prefilter(conn, rules, now, notes)
     notes.add(f"{len(cands)} fresh single-stock events after code filter")
     held = held_map(conn)
     cache, judged, bought, reasons, lookups = {}, 0, 0, [], 0
     ai_state = ai_status(conn, rules)
     for ev in cands:
-        if judged >= rules["max_judgements_per_run"]:
+        if judged >= allowance:
+            if allowance == 0:
+                notes.add("AI budget for the session is used up (kept below the kill level): no new judgements")
             break
         if ai_state["killed"]:
             notes.add("AI cost kill-switch tripped: no new AI calls this run")
@@ -211,6 +237,13 @@ def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False):
         if liq == 0 and not is_held:
             q(conn, "UPDATE news_events SET status='filtered', filter_reason=%s WHERE id=%s", ("illiquid or penny stock", ev["id"]))
             continue
+        if str(ev["source"]).startswith("SEC") and not ev.get("summary") and set(re.findall(r"Item (\d\.\d\d)", ev["headline"])) & rubric._SEC_CATALYST_ITEMS:
+            text = news.fetch_filing_text(ev["url"])                  # the press release inside the 8-K, so the AI is not judging a bare item header
+            if text:
+                ev["summary"] = text
+                q(conn, "UPDATE news_events SET summary=%s WHERE id=%s", (text, ev["id"]))
+            else:
+                notes.add(f"8-K text unavailable for {ev['ticker']}: judged on the header only")
         try:
             a = judge(ai, ev, {"held": is_held, "age_hours": ev["age_hours"], "move_pct": mc["move_pct"]})
         except AIUnavailable as e:

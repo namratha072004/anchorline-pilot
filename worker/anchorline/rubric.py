@@ -1,6 +1,7 @@
 """Rubric 1 (buy score), sizing, Rubric 2 exits, Rubric 3 trust. Pure functions: no I/O, fully testable.
 CODE does all arithmetic; the AI only supplies catalyst and surprise (0-10)."""
 from __future__ import annotations
+import re
 from datetime import datetime, timezone
 
 WEIGHTS = {"catalyst": 0.30, "surprise": 0.20, "freshness": 0.15, "not_priced_in": 0.15, "source_trust": 0.10, "liquidity": 0.10}
@@ -76,12 +77,25 @@ STRONG_WORDS = ("raises guidance", "raised guidance", "raises full-year", "guida
                 "phase 3", "topline", "breakthrough", "dividend increase", "special dividend", "settlement")
 
 
+_ANALYST = re.compile(r"\b(upgrad\w*|downgrad\w*|price[- ]targets?|target price|initiat\w* coverage|reiterat\w*|maintains?|analysts?|ratings?|outperform|underperform|overweight|underweight)\b", re.I)
+_TIER0 = re.compile(r"\b(earnings|results|quarter(ly)?|guidance|beats?|exceeds?|fda|approv\w+|clearance|acquir\w+|acquisition|merger|buyout|takeover|tender offer|definitive agreement|contracts?|awards?|awarded|phase 3|topline|breakthrough|settle\w*|buyback|repurchase|special dividend)\b", re.I)
+_SEC_CATALYST_ITEMS = {"1.01", "2.01", "2.02"}      # material agreement, acquisition/disposal completed, results of operations
+
+
+def catalyst_tier(headline, source):
+    """Ordering only (NEVER a buy/skip decision). 0 = judge first: earnings, FDA approvals, M&A, contracts/awards, SEC 8-K items 1.01/2.01/2.02.
+    1 = ordinary news. 2 = other bare SEC item headers (exec changes, Reg FD). 3 = routine analyst rating/price-target notes: judged last."""
+    h = headline or ""
+    if str(source).startswith("SEC"):
+        return 0 if set(re.findall(r"Item (\d\.\d\d)", h)) & _SEC_CATALYST_ITEMS else 2
+    if _ANALYST.search(h):
+        return 3
+    return 0 if _TIER0.search(h) else 1
+
+
 def catalyst_hint(headline, source):
-    """Cheap code-side ordering hint (NOT a decision): 3x for headlines with concrete catalyst words, 0.3x for bare SEC item headers."""
-    h = (headline or "").lower()
-    if any(w in h for w in STRONG_WORDS):
-        return 3.0
-    return 0.3 if source.startswith("SEC") else 1.0
+    """Multiplier form of the tier, used inside a tier to order by trust x freshness."""
+    return {0: 3.0, 1: 1.0, 2: 0.3, 3: 0.1}[catalyst_tier(headline, source)]
 
 
 # ---- Rubric 2: exits (code-enforced, not AI)

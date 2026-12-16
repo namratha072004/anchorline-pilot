@@ -88,3 +88,13 @@
 - **End of window** (`rules.py`, `trader.py`, `gate.py`): new rules `window_end_date` = 2026-12-18 and `last_buy_utc_on_window_end` = 19:30 (neither can be changed by email). A buy's due date is `min(entry + hold_days, window_end_date)`; open positions use the same cap, so the 20:47 UTC closing check on Fri 18 Dec sells everything; after the window any trade run sells leftovers; the gate refuses new buys after 19:30 UTC on 18 Dec and after that day. Stop-loss and take-profit already allow same-day exits.
 - 19 new evals in `evals/test_window.py`. `docs/SOURCE_GAPS.md`: research on uncollected sources (nothing added).
 - **Privacy:** the run-history note "report sent to ..." no longer prints the test address (`report.py`); stored notes cleaned.
+
+## 16 Dec 2026, switch to squad_1 and public-repo secret scan
+- **Switch (owner said "switch now"):** test sender and test recipient removed (`.env` blanked, GitHub secrets `TEST_SENDER_ADDRESS`, `REPORTS_TO_TEST_SENDER` deleted). Verified in code: `report_recipient()` = squad_1; `sender_policy` accepts only squad_1; old test address now None. Cap 10.0%.
+- **Scan after the repo became public:** all 21 commits / all refs searched for the exact values in `.env` (Alpaca key and secret, Gemini keys, Neon URL, password and host, Gmail app password) and for key/token/URL patterns; GitHub Actions logs of every run searched for the same. See the result in the owner's report. `.env` was never tracked.
+
+## 16 Dec 2026, judging capacity (the 7.0 bar and every brief rule are unchanged)
+- **Ranking** (`rubric.catalyst_tier`, `trader.prefilter`): tier 0 earnings/FDA/M&A/contracts/SEC 1.01-2.01-2.02, then ordinary news, then bare SEC headers, then routine analyst notes last. Ordering only.
+- **Pacing** (`trader.judge_allowance`, `run.py`): per-run allowance from the AI budget left and the runs left before the close; ceiling `max_judgements_per_run` 12 (was 6); stops at 90% of the kill level so the kill-switch cannot trip mid-session. New rules `ai_reserve_pct` 10, `run_interval_minutes` 10.
+- **Summaries stored + 8-K press-release text** (`002_news_summary.sql`, `news.fetch_filing_text`): the AI now sees more than a headline. Migration applied to Neon before the push (additive).
+- Tests: `evals/test_capacity.py` (23); `conftest` now applies every migration in order.

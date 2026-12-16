@@ -27,3 +27,20 @@
 - **GitHub Actions Free:** 2,000 minutes/month for private repos, jobs rounded up to whole minutes. Our load ≈ 18 runs/day x ~1-2 min ≈ 450-700 min/month. Scheduled workflows can start late (up to ~15 min at busy times); minimum cron interval is 5 minutes (not confirmed in the search, known from GitHub's docs). The code never assumes exact timing.
 - **Gemini:** limits are per project not per key; exact free RPD not published as a fixed table. See [COST](COST.md). Unverified: assumed 250/day.
 - **Gmail:** app passwords need 2-step verification; a school Google Workspace may block them (see RUNBOOK).
+
+
+## cron-job.org timers for 10-minute trading (UTC; method POST; same URL and Authorization header as the other jobs)
+Body for trade jobs: `{"ref":"main","inputs":{"job":"trade"}}`. Remove the old 30-minute trade timers first (a double trigger is harmless but wasteful).
+- `37,47,57 14 * * 1-5`
+- `7,17,27,37,47,57 15-19 * * 1-5`
+- `7,17,27,37,57 20 * * 1-5`   (no 20:47: that slot is the closing check)
+Body for the inbox job: `{"ref":"main","inputs":{"job":"inbox"}}`
+- `2,12,22,32,42,52 13-21 * * 1-5`   (recommended: working hours, Mon-Fri). All day every day would be `2,12,22,32,42,52 * * * *`.
+Minutes never collide with report 13:37, close 20:47, learn 21:23 or the trade slots.
+
+## GitHub Actions minutes
+Measured wall time: a trading run 42-60 s (will grow a little with more judgements), an inbox-only run about 30 s, bookkeeping runs 12-20 s. Each job is billed rounded up to whole minutes: trade 1-2, inbox 1.
+- Trade every 10 min 14:37-20:57 (38-39 runs): 39-78 min/day.
+- Inbox all day every day (144 runs): 144 min/day; Mon-Fri 13:00-21:59 only (54 runs): 54 min/day.
+- Report/close/learn: about 4 min/day. CI evals: about 1-2 min per push.
+- Private repo on GitHub Free: 2,000 min/month, so "all-day inbox + 10-min trade" (about 190-230 min/day) would run out in about 9 days. The repo is PUBLIC since 16 Dec 2026, and standard GitHub-hosted runners are free without a minutes limit for public repositories, so this no longer binds.

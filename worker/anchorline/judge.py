@@ -33,7 +33,7 @@ def build_prompt(ev, ctx):
         f"Ticker: {ev['ticker']}\nSource: {ev['source']} (trust tier). Currently held by us: {ctx['held']}\n"
         f"Age of the news: {ctx['age_hours']:.1f} hours\n"
         f"Price move since the news (code-measured): {ctx['move_pct'] if ctx['move_pct'] is not None else 'unknown'}%\n"
-        f"<news>\nHeadline: {ev['headline']}\nSummary: {(ev.get('summary') or '')[:600]}\nLink: {ev['url']}\n</news>\n"
+        f"<news>\nHeadline: {ev['headline']}\nSummary: {(ev.get('summary') or '')[:1800]}\nLink: {ev['url']}\n</news>\n"
         "Return the JSON object now."
     )
 

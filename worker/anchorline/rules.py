@@ -18,7 +18,9 @@ DEFAULTS = {
     "max_open_positions": 12,
     "min_price": 5.0,
     "min_avg_volume": 500000,       # consolidated daily shares (SIP bars, delayed)
-    "max_judgements_per_run": 6,    # AI calls per run: cost control
+    "max_judgements_per_run": 12,   # CEILING per run; the real number is paced by the AI budget left (trader.judge_allowance)
+    "ai_reserve_pct": 10.0,         # judging stops at (kill level - 10%), leaving room for email/retry calls, so the kill-switch never trips mid-session
+    "run_interval_minutes": 10,     # assumed cadence of the owner's cron-job.org trade timer; the code prefers the cadence it actually observes
     "ai_daily_request_budget": 250, # ASSUMED Gemini free-tier requests/day; see docs/COST.md
     "ai_alert_pct": 70.0,
     "ai_kill_pct": 100.0,

@@ -105,8 +105,8 @@ def conn():
     name = "eval_" + uuid.uuid4().hex[:10]          # unique: a crashed earlier run can never block this one
     c.execute(f"CREATE SCHEMA {name}")
     c.execute(f"SET LOCAL search_path TO {name}")
-    mig = Path(__file__).resolve().parents[1] / "worker" / "migrations" / "001_init.sql"
-    c.execute(mig.read_text())
+    for mig in sorted((Path(__file__).resolve().parents[1] / "worker" / "migrations").glob("*.sql")):
+        c.execute(mig.read_text())
     news.seed_sources(c)
     yield c
     c.rollback()

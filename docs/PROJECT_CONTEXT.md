@@ -42,11 +42,11 @@ Not applicable (internal tool).
 ## Known gap
 - `report_detail` (short|detailed) is accepted by the email whitelist and stored, but `report.py` does not read it yet, so changing it has no visible effect. Use `position_max_pct` for a visible end-to-end email test.
 
-## Testing mode (REMOVE before submitting)
-- `TEST_SENDER_ADDRESS` (a personal Gmail) acts as Karthik; `REPORTS_TO_TEST_SENDER=true` sends reports and replies to it instead of squad_1. The cap was changed to 15% by test email: email 10% back. To end testing: blank both in `.env`, delete both GitHub secrets, reset the cap to 10%.
+## Testing mode: ENDED 16 Dec 2026
+- Switched to the real setup on the owner's instruction ("switch now"): `TEST_SENDER_ADDRESS` and `REPORTS_TO_TEST_SENDER` are blank in `.env` and both GitHub secrets are deleted. Reports and replies go ONLY to squad_1@pg27.mesaschool.co; only squad_1 can change rules. Position cap confirmed 10.0%. History: the cap was changed by test emails (10 -> 15 -> 10 -> 9 -> 10, all `email:test_sender`); no squad_1 email has been received yet.
 - GitHub's own cron has not fired for this repo (observed 14-15 Dec). Primary scheduler = cron-job.org -> `workflow_dispatch` (owner's account; token never in the repo); GitHub's cron is a backup. Double triggers are harmless (see DEPLOYMENT).
 
 ## Session handoff
-- Repo: github.com/namratha072004/anchorline-pilot (private). Neon project `anchorline-pilot` (aws-us-east-1). Vercel project `anchorline-pilot` (root `web`).
+- Repo: github.com/namratha072004/anchorline-pilot (PUBLIC since 16 Dec 2026; history and Actions logs scanned for secrets: none found). Neon project `anchorline-pilot` (aws-us-east-1). Vercel project `anchorline-pilot` (root `web`).
 - Next steps, in order: (1) replace the invalid Gemini keys 2 and 3 if wanted; (2) watch the scheduled `trade` runs place the first order; (3) fix Gmail (app password) and send the first report; (4) add `DATABASE_URL` to Vercel and redeploy; (5) send a test email from squad_1 and confirm "Applied:" in the next report; (6) final sync.
 - Local `.env` was copied from `~/Desktop/anchorline.env` (the file was not in the project folder).
