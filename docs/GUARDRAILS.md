@@ -51,3 +51,5 @@ Act = trade; Signal = closed P&L (+1 if > +0.5%, -1 if < -0.5%, else 0); Capture
 | Verifiable | Every trade shows reason, score parts and news link on the dashboard and in the report |
 | Responsive | Dashboard shows last run, last update time, run history |
 | Recoverable | `trading_paused` halt, safe fallback to no-trade, idempotent jobs, rolled-back dry run; undo = the position is simply sold by the next exit rule |
+
+| Settings page is read-only | present | `web/app/settings/page.tsx` has no write path; rule changes only via verified email (`worker/anchorline/inbox.py`); `evals/test_settings_page.py` keeps it in step with `rules.py` |

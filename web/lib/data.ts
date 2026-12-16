@@ -80,3 +80,8 @@ export async function family(slug: string) {
   const idx = slug === "demo" ? 0 : Math.max(0, rows.findIndex((r: any) => r.family_name.toLowerCase().replace(/\s+/g, "-") === slug));
   return { fam: rows[idx], count: rows.length };
 }
+
+// Latest stored value per rule, plus who last changed it (system-default = never changed).
+export async function settings() {
+  return await sql()`SELECT DISTINCT ON (key) key, value, changed_by, changed_at FROM rules ORDER BY key, id DESC`;
+}

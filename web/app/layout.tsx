@@ -18,6 +18,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             <Link href="/karthik">Karthik</Link>
             <Link href="/family/demo">Client family</Link>
             <Link href="/anand">Mr Anand</Link>
+            <Link href="/settings">Settings</Link>
             <ThemeToggle />
           </nav>
         </header>

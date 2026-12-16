@@ -98,3 +98,9 @@
 - **Pacing** (`trader.judge_allowance`, `run.py`): per-run allowance from the AI budget left and the runs left before the close; ceiling `max_judgements_per_run` 12 (was 6); stops at 90% of the kill level so the kill-switch cannot trip mid-session. New rules `ai_reserve_pct` 10, `run_interval_minutes` 10.
 - **Summaries stored + 8-K press-release text** (`002_news_summary.sql`, `news.fetch_filing_text`): the AI now sees more than a headline. Migration applied to Neon before the push (additive).
 - Tests: `evals/test_capacity.py` (23); `conftest` now applies every migration in order.
+
+## 16 Dec 2026, read-only Settings page
+- What: new `/settings` page (nav link "Settings") listing every rule with its live value, default, the range an email may set, and who last changed it, plus a "Fixed in code" list (score weights, trust learning, paper-only).
+- Why: the owner asked for all rubrics in one place on the dashboard for the responsible person.
+- Decision: read-only. The dashboard has no login, so an edit box would let anyone change the pilot and would break the brief's rule that only a verified squad_1 email changes rules. The page says how to change a rule by email.
+- How: `web/app/settings/page.tsx`, `web/lib/settings_meta.ts`, `settings()` in `web/lib/data.ts`; `evals/test_settings_page.py` keeps the page in step with `rules.py` (every rule listed, defaults match, email label only where BOUNDS allows).

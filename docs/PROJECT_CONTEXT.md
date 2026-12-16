@@ -50,3 +50,5 @@ Not applicable (internal tool).
 - Repo: github.com/namratha072004/anchorline-pilot (PUBLIC since 16 Dec 2026; history and Actions logs scanned for secrets: none found). Neon project `anchorline-pilot` (aws-us-east-1). Vercel project `anchorline-pilot` (root `web`).
 - Next steps, in order: (1) replace the invalid Gemini keys 2 and 3 if wanted; (2) watch the scheduled `trade` runs place the first order; (3) fix Gmail (app password) and send the first report; (4) add `DATABASE_URL` to Vercel and redeploy; (5) send a test email from squad_1 and confirm "Applied:" in the next report; (6) final sync.
 - Local `.env` was copied from `~/Desktop/anchorline.env` (the file was not in the project folder).
+
+- Dashboard: `/settings` (read-only list of all rules and fixed rubrics; editing is by squad_1 email only, because the dashboard has no login).
