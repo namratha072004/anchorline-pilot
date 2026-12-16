@@ -46,7 +46,7 @@ External touchpoints and owner of change risk: Alpaca (API changes, paper accoun
 This does **not** need an agent. The steps are fixed and known (collect, filter, judge, gate, order). The LLM judges one event and returns JSON; code decides everything else. No framework, no tool use by the LLM, retries capped at 4 per call, so there is no unbounded loop.
 
 ## Scraping check (B6)
-Official API/feed first; no page scraping. Exact sources: Alpaca news API (`/v1beta1/news`), SEC EDGAR current-filings Atom feed + `company_tickers.json`, PR Newswire RSS `news-releases-list.rss`, Federal Reserve RSS `press_all.xml`. Tried and NOT used: GlobeNewswire RSS (403 for automated clients), Business Wire (needs a channel id).
+Official API/feed first; no page scraping. Exact sources: Alpaca news API (`/v1beta1/news`), SEC EDGAR current-filings Atom feed + `company_tickers.json`, PR Newswire RSS `news-releases-list.rss`, Federal Reserve RSS `press_all.xml`. Tried and NOT used: GlobeNewswire RSS (403 for automated clients), Business Wire (needs a channel id). Alpaca items whose link is on a newswire domain are attributed to that newswire (PR Newswire, GlobeNewswire, Business Wire, ACCESS Newswire; trust 0.6) instead of "Alpaca news" (0.4). Uncollected sources and expected extra candidates: `docs/SOURCE_GAPS.md`.
 
 ## Decisions worth defending in the viva
 - Code computes freshness, not-priced-in, liquidity and trust; the AI only scores catalyst and surprise. Why: numbers code can measure should not be guessed by a model, and it keeps the arithmetic auditable (the spec allowed either; this deviates from "AI returns each part").

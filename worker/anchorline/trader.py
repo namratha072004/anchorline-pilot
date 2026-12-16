@@ -48,6 +48,32 @@ def record_decision(conn, run_id, ev_id, action, parts, total, conf, reason, url
                (ev_id, run_id, total, j(parts), action, conf, reason, url, model, gate_result))
 
 
+def window_end(rules):
+    from datetime import date as _d
+    v = rules.get("window_end_date")
+    return v if isinstance(v, _d) else _d.fromisoformat(str(v)) if v else None
+
+
+def effective_due(due, rules):
+    """Normal due date, but never later than the last pilot day: everything is flat by that day's close."""
+    end = window_end(rules)
+    return min(due, end) if (due and end) else due
+
+
+def buys_closed_reason(rules, today, now_utc):
+    """None while buying is allowed; a reason once the pilot window is over or the last day's cut-off has passed."""
+    end = window_end(rules)
+    if not end:
+        return None
+    if today > end:
+        return f"the pilot window ended on {end}: no new buys"
+    if today == end:
+        hh, mm = (str(rules.get("last_buy_utc_on_window_end", "19:30")).split(":") + ["0"])[:2]
+        if (now_utc.hour, now_utc.minute) >= (int(hh), int(mm)):
+            return f"last pilot day ({end}): no new buys after {int(hh):02d}:{int(mm):02d} UTC so every trade can close by the US close"
+    return None
+
+
 def execute_buy(conn, alpaca, rules, clock, decision_id, ticker, qty, source_id, dry_run):
     assert_paper()
     if dry_run:
@@ -58,7 +84,7 @@ def execute_buy(conn, alpaca, rules, clock, decision_id, ticker, qty, source_id,
     if o.get("status") != "filled" and filled == 0:
         alpaca.cancel(o["id"])
         return {"unfilled": o.get("status")}
-    due = alpaca.trading_days_after(today_et(clock), rules["hold_days"])
+    due = effective_due(alpaca.trading_days_after(today_et(clock), rules["hold_days"]), rules)
     px = float(o["filled_avg_price"])
     return one(conn, """INSERT INTO trades (decision_id, ticker, alpaca_order_id, side, qty, entry_price, entry_at, exit_due_date, status, source_id)
                         VALUES (%s,%s,%s,'buy',%s,%s,now(),%s,'open',%s) RETURNING id, qty, entry_price""",
@@ -103,7 +129,8 @@ def check_exits(conn, alpaca, rules, clock, notes, dry_run=False, closing=False)
             notes.add(f"WARNING {t['ticker']}: open trade {t['id']} had no Alpaca position; closed as reconciled")
             continue
         price = float(p["current_price"])
-        due = t["exit_due_date"] and (today >= t["exit_due_date"] if closing else today > t["exit_due_date"])
+        eff = effective_due(t["exit_due_date"], rules)
+        due = eff and (today >= eff if closing else today > eff)
         sell, why = rubric.exit_decision(t["entry_price"], price, 0, bool(due), rules)
         if not sell:
             continue
@@ -230,7 +257,8 @@ def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False):
         order = {"side": "buy", "ticker": ev["ticker"], "notional": notional, "source_url": ev["url"], "reason": a["reason"], "age_hours": ev["age_hours"], "sector": a["sector"]}
         dd = max(0.0, (rules["starting_equity"] - equity) / rules["starting_equity"] * 100)
         gctx = {"base_url": alpaca.base, "rules": rules, "equity": equity, "cash": cash, "existing_value": existing, "open_tickers": set(held),
-                "market_open": clock["is_open"], "ai_killed": ai_state["killed"], "drawdown_pct": dd}
+                "market_open": clock["is_open"], "ai_killed": ai_state["killed"], "drawdown_pct": dd,
+                "buys_closed": buys_closed_reason(rules, today_et(clock), datetime.now(timezone.utc))}
         fails = gate_check(order, gctx) if qty > 0 else ["position size rounds to zero shares"]
         did = record_decision(conn, run_id, ev["id"], "buy", detail, total, a["confidence"], a["reason"], ev["url"], model, "passed" if not fails else "rejected: " + "; ".join(fails))
         if fails:

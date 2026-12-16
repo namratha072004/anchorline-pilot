@@ -1,5 +1,6 @@
-# Proposal A (NOT applied): more completed trades without lowering quality
-Written 16 Dec 2026 ~11:00 UTC from the stored decisions (95 judged since 14 Dec: 1 buy, 94 skips). Nothing here is in the code until the owner approves.
+# Proposal A: more completed trades without lowering quality
+**Status 16 Dec 2026:** the owner approved ONLY the newswire-publisher classification (A2) and the end-of-window rule (A4); both are applied (see CHANGELOG). The 7.0 bar and sizing (A3) are unchanged. B3 stays unbuilt.
+Written 16 Dec 2026 ~11:00 UTC from the stored decisions (95 judged since 14 Dec: 1 buy, 94 skips).
 
 ## A1. The 10 best skipped candidates
 Score = code-computed total out of 10 (buy bar 7.0). "AI skip" = the AI itself answered "skip" even though bullish, so no score bar would admit it.

@@ -27,6 +27,8 @@
 | Halt switch | present | rule `trading_paused` (email "pause trading") | test_paused_rule |
 | Secrets out of repo | present | `.gitignore`, env-only | checked before each push |
 | Verified live on Actions with real Gemini | present (cloud trade run ok, key 1) | | |
+| End of pilot window | present | `trader.effective_due`/`buys_closed_reason` (rules `window_end_date`, `last_buy_utc_on_window_end`), gate `buys_closed`; closing check 20:47 UTC sells everything on 18 Dec; no email can change these rules |
+| Publisher-based source trust | present | `news.publisher_source`: Alpaca items on newswire domains use that newswire's trust (0.6 per the brief) |
 
 ## Guardrail questions (Mihir B1)
 - **Silent failures and what makes each loud:** collection error (stored in `runs.notes`, report "PROBLEMS"); AI down or out of budget (report says "no trades because AI unavailable"); inbox login failing (note "INBOX ERROR/NOT CONFIGURED" in report); missed cron (dashboard shows last run time); failed order (note + report); report send failing (3 retries, then `daily_reports` keeps the body with SEND FAILED, run marked failed).

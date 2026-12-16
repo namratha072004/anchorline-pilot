@@ -28,6 +28,8 @@ DEFAULTS = {
     "include_sectors": [],
     "exclude_sectors": [],
     "report_detail": "short",       # short | detailed
+    "window_end_date": "2026-12-18",  # last pilot day (US/Eastern): every position is sold by that day's close; no email may change this
+    "last_buy_utc_on_window_end": "19:30",  # no new buys after this time on the last day, so each trade can finish before the close
 }
 
 # What an email from Karthik may change, and the allowed range. Anything else is refused.

@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import requests
+from urllib.parse import urlparse
 from .config import env
 from .db import q, one
 
@@ -17,6 +18,9 @@ SOURCES = [
     ("Company press release", "press", "company press release", 0.8),
     ("PR Newswire", "newswire", "newswire", 0.6),
     ("Alpaca news", "feed", "other feed", 0.4),
+    ("GlobeNewswire", "newswire", "newswire", 0.6),
+    ("Business Wire", "newswire", "newswire", 0.6),
+    ("ACCESS Newswire", "newswire", "newswire", 0.6),
     ("Federal Reserve", "macro", "official macro release", 0.8),
 ]
 # 8-K items that can plausibly move one stock. Others (5.07 vote results, 9.01 exhibits alone...) are dropped.
@@ -29,6 +33,21 @@ SEC_ATOM = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&
 SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
 TICKER_RE = re.compile(r"\((?:NASDAQ|NYSE|NYSE American|NYSE Arca|Nasdaq)\s*[:\-]\s*([A-Z]{1,5})\)")
 UA = lambda: {"User-Agent": env("SEC_USER_AGENT", "AnchorlinePilot learning-exercise")}
+
+
+# Alpaca's feed re-publishes newswire releases. Trust belongs to the real publisher (the brief: newswire 0.6, other feed 0.4),
+# so an Alpaca item whose link is on a newswire domain is attributed to that newswire. Nothing else changes (hash, dedupe, filters).
+NEWSWIRE_DOMAINS = {"prnewswire.com": "PR Newswire", "globenewswire.com": "GlobeNewswire", "businesswire.com": "Business Wire", "accessnewswire.com": "ACCESS Newswire"}
+
+
+def publisher_source(url, source):
+    if source != "Alpaca news":
+        return source
+    host = (urlparse(url or "").netloc or "").lower().split(":")[0]
+    for dom, name in NEWSWIRE_DOMAINS.items():
+        if host == dom or host.endswith("." + dom):
+            return name
+    return source
 
 
 def seed_sources(conn):
@@ -171,9 +190,9 @@ def store(conn, items):
                     break
         row = one(conn, """INSERT INTO news_events (source_id, ticker, headline, url, published_at, raw_hash, story_key, status, filter_reason)
                            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (raw_hash) DO NOTHING RETURNING id""",
-                  (src[it["source"]], it["ticker"], it["headline"][:500], it["url"], it["published_at"], h, it["ticker"], status, reason))
+                  (src[publisher_source(it["url"], it["source"])], it["ticker"], it["headline"][:500], it["url"], it["published_at"], h, it["ticker"], status, reason))
         if row and it["ticker"]:
             recent.setdefault(it["ticker"], []).append((row["id"], it["headline"]))
         if row and status == "new":
-            new.append(dict(it, id=row["id"], source_id=src[it["source"]]))
+            new.append(dict(it, id=row["id"], source_id=src[publisher_source(it["url"], it["source"])]))
     return new

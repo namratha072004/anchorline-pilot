@@ -36,6 +36,8 @@ def gate_check(order, ctx):
         fails.append(f"news is older than the {lim}h freshness limit (or has no timestamp)")
     if r.get("trading_paused"):
         fails.append("trading is paused by a rule (freeze)")
+    if ctx.get("buys_closed"):
+        fails.append(ctx["buys_closed"])
     if ctx.get("ai_killed"):
         fails.append("daily AI cost kill-switch has tripped: no new buys")
     if ctx.get("drawdown_pct", 0) >= r["drawdown_halt_pct"]:

@@ -82,3 +82,8 @@
 - **README:** trade-count vs quality trade-off.
 - **docs/PROPOSAL_A.md:** proposals A1-A5 plus broker-side stop analysis. Proposals only; nothing applied, awaiting owner approval.
 - Stop-loss/take-profit are already checked at the start of every `trade` run (`check_exits`).
+
+## 16 Dec 2026, newswire attribution and end-of-window rule (approved subset of PROPOSAL_A; the 7.0 bar and sizing are unchanged)
+- **Newswire by real publisher** (`news.py`): an Alpaca-news item whose link is on prnewswire / globenewswire / businesswire / accessnewswire is attributed to that newswire (trust 0.6, tier "newswire", the brief's own table) instead of "other feed" (0.4). New sources: GlobeNewswire, Business Wire, ACCESS Newswire. The dedupe hash still uses the original source, so nothing is judged twice. Effect on the stored history: it would have added 1 buy (INMD, 7.09) out of 95.
+- **End of window** (`rules.py`, `trader.py`, `gate.py`): new rules `window_end_date` = 2026-12-18 and `last_buy_utc_on_window_end` = 19:30 (neither can be changed by email). A buy's due date is `min(entry + hold_days, window_end_date)`; open positions use the same cap, so the 20:47 UTC closing check on Fri 18 Dec sells everything; after the window any trade run sells leftovers; the gate refuses new buys after 19:30 UTC on 18 Dec and after that day. Stop-loss and take-profit already allow same-day exits.
+- 19 new evals in `evals/test_window.py`. `docs/SOURCE_GAPS.md`: research on uncollected sources (nothing added).
