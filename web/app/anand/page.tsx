@@ -16,8 +16,8 @@ export default async function Anand() {
     `The $100,000 practice portfolio is now worth ${money(p.equity)}, which is ${money(p.ret)} (${pct(p.retPct)}) ${p.ret >= 0 ? "above" : "below"} where it started. ` +
     (closed.length === 0
       ? `No trade has been completed yet. The system only buys when a specific news event gives a good reason, and it never puts more than ${p.rules.position_max_pct ?? 10}% in one stock, so quiet days are normal. `
-      : `${closed.length} trades are complete and ${wins} of them made money${winRate !== null ? ` (${winRate.toFixed(0)}%)` : ""}. `) +
-    (closed.length < TARGET ? `The pilot target is ${TARGET} completed trades; the system will not lower its standards just to reach it. ` : `The pilot target of ${TARGET} completed trades has been reached. `) +
+      : `${closed.length} ${closed.length === 1 ? "trade is" : "trades are"} complete and ${wins} of them made money${winRate !== null ? ` (${winRate.toFixed(0)}%)` : ""}. `) +
+    (closed.length < TARGET ? `The pilot target is ${TARGET} completed trades; the system keeps its 7.0 buy bar, with two narrow exceptions the owner approved on 17 Dec (deal events from 6.5, and small 2% buys from 6.0), and it will not lower it further just to reach the target. ` : `The pilot target of ${TARGET} completed trades has been reached. `) +
     `${open.length} position(s) are open right now and each is sold within ${p.rules.hold_days ?? 3} trading days. The money is practice money; nothing here is investment advice.`;
   return (
     <>

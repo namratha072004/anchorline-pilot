@@ -53,3 +53,6 @@ Act = trade; Signal = closed P&L (+1 if > +0.5%, -1 if < -0.5%, else 0); Capture
 | Recoverable | `trading_paused` halt, safe fallback to no-trade, idempotent jobs, rolled-back dry run; undo = the position is simply sold by the next exit rule |
 
 | Settings page is read-only | present | `web/app/settings/page.tsx` has no write path; rule changes only via verified email (`worker/anchorline/inbox.py`); `evals/test_settings_page.py` keeps it in step with `rules.py` |
+
+| Buying exceptions are narrow and floored | present | `rubric.entry_mode` (never below `reduced_buy_floor` 6.0; deal bar 6.5 only for `is_deal_event`; reduced size 2%); gate and 10% cap unchanged; `evals/test_exceptions.py` |
+| Section/category pages are not articles | present | `links.is_article_url` rejects sector/section pages; `evals/test_exceptions.py` |

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit, parse_qs
 
-LISTING_SEGMENTS = {"category", "categories", "tag", "tags", "topic", "topics", "search", "list", "lists", "feed", "rss", "sitemap", "index", "all", "latest", "page"}
+LISTING_SEGMENTS = {"category", "categories", "tag", "tags", "topic", "topics", "search", "list", "lists", "feed", "rss", "sitemap", "index", "all", "latest", "page", "branche", "nachrichten-branche", "sector", "sectors", "industry", "industries"}
 ARTICLE_EXT = re.compile(r"\.(html?|php|aspx?|shtml)$", re.I)
 
 
@@ -27,6 +27,11 @@ def is_article_url(url):
     last = low[-1]
     if last in LISTING_SEGMENTS or last.endswith(("-list", "-lists", "_list")) or any(s in ("category", "categories", "tag", "tags", "topic", "topics", "search") for s in low[:-1]):
         return False, "link is a category/listing page, not an article"
+    stem = ARTICLE_EXT.sub("", last)
+    if ARTICLE_EXT.search(last) and "-" not in stem and not re.search(r"\d", stem) and len(stem) <= 20:
+        return False, "link looks like a section page (a short one-word file name), not an article"
+    if any(s in LISTING_SEGMENTS for s in low[:-1] if s in ("branche", "nachrichten-branche", "sector", "sectors", "industry", "industries")) and not re.search(r"\d{5,}", last):
+        return False, "link is under a sector/industry listing, not an article"
     host = u.netloc.lower()
     if host.endswith("prnewswire.com"):
         # article: /news-releases/<slug>-<id>.html ; everything else under it is a listing

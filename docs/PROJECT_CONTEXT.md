@@ -52,3 +52,6 @@ Not applicable (internal tool).
 - Local `.env` was copied from `~/Desktop/anchorline.env` (the file was not in the project folder).
 
 - Dashboard: `/settings` (read-only list of all rules and fixed rubrics; editing is by squad_1 email only, because the dashboard has no login).
+
+## Owner-approved buying exceptions (17 Dec 2026)
+- `deal_buy_threshold` 6.5 (deal events only), `reduced_buy_floor` 6.0 and `reduced_buy_pct` 2.0 (bullish named events scoring 6.0 to 6.99). Logged in `rules` with changed_by "owner-approved 17 Dec 2026". Not changeable by email. The 7.0 bar and everything else is unchanged. Trades opened this way carry a "[Deal exception (owner-approved) ...]" or "[Reduced-size entry (owner-approved) ...]" prefix in their reason, visible on /karthik.

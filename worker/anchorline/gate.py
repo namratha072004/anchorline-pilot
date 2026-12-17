@@ -66,10 +66,10 @@ def gate_check(order, ctx):
     return fails
 
 
-def size_buy(score, price, equity, cash, existing_value, rules, slippage=0.005):
+def size_buy(score, price, equity, cash, existing_value, rules, slippage=0.005, pct_override=None):
     """Dollar size and whole-share qty, cut down to the cap and to cash. Returns (qty, notional_with_buffer)."""
     from .rubric import position_pct
-    pct = position_pct(score, rules)
+    pct = position_pct(score, rules) if pct_override is None else pct_override
     target = equity * pct / 100
     cap_room = rules["position_max_pct"] / 100 * equity - existing_value
     cash_room = cash - rules["cash_reserve_pct"] / 100 * equity

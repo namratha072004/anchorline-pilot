@@ -28,7 +28,7 @@ export default async function Karthik() {
       <div className="grid">
         <Stat label="Portfolio value" value={money(p.equity)} sub={`cash ${money(p.cash)}`} />
         <Stat label="Return vs $100,000" value={`${money(p.ret)} (${pct(p.retPct)})`} tone={p.ret >= 0 ? "good" : "bad"} sub="do-nothing benchmark = $0" />
-        <Stat label="Completed trades" value={`${closed.length} / ${TARGET}`} sub="quiet days allowed; quality bar never lowered" />
+        <Stat label="Completed trades" value={`${closed.length} / ${TARGET}`} sub="quiet days allowed; buy bar 7.0, two owner-approved narrow exceptions" />
         <Stat label="Open positions" value={String(open.length)} sub={`cap ${p.rules.position_max_pct ?? 10}% per stock, sold within ${p.rules.hold_days ?? 3} trading days`} />
       </div>
 

@@ -31,7 +31,11 @@ DEFAULTS = {
     "exclude_sectors": [],
     "report_detail": "short",       # short | detailed
     "window_end_date": "2026-12-18",  # last pilot day (US/Eastern): every position is sold by that day's close; no email may change this
-    "last_buy_utc_on_window_end": "19:30",  # no new buys after this time on the last day, so each trade can finish before the close
+    "last_buy_utc_on_window_end": "19:30",
+    # Owner-approved exceptions, 17 Dec 2026 (not changeable by email). Everything else about buying is unchanged.
+    "deal_buy_threshold": 6.5,      # (1) deal events only: cash offer with a stated per-share price, or a definitive merger/buyout agreement
+    "reduced_buy_floor": 6.0,       # (2) any event scoring floor..buy_threshold with a named event, bullish AI view and enough confidence
+    "reduced_buy_pct": 2.0,         #     ...is bought at this % of the portfolio instead of the normal 5% to 10%  # no new buys after this time on the last day, so each trade can finish before the close
 }
 
 # What an email from Karthik may change, and the allowed range. Anything else is refused.

@@ -124,3 +124,46 @@ def new_trust(old, signal, weight=0.2):
     """Smoothed step (~20% weight per trade) toward 1.0 for a win, 0.2 for a loss, unchanged for flat. Clamped 0.2..1.0."""
     target = {1: 1.0, -1: 0.2, 0: old}[signal]
     return round(clamp(old + weight * (target - old), 0.2, 1.0), 4)
+
+
+# ---- Owner-approved exceptions (17 Dec 2026). Pure functions so they can be tested and audited.
+_DEAL_VERB = re.compile(r"\b(to (be )?acquire[ds]?|agrees? to (be )?(acquire|buy|merge)|to be acquired|to merge|merger agreement|definitive (merger )?agreement|definitive agreement to|buyout|take[- ]private|business combination agreement)\b", re.I)
+_PER_SHARE = re.compile(r"\$\s?\d[\d,]*(\.\d+)?\s*(in cash )?(per|a|/)\s?share|per[- ]share", re.I)
+_DEFINITIVE = re.compile(r"\b(definitive (merger |buyout |acquisition )?agreement|merger agreement|agreement to be acquired|to be acquired by|take[- ]private)\b", re.I)
+_NOT_A_DEAL = re.compile(r"\b(completes?|completed|closes?|closing of|closed|investigat|class action|shareholder alert|law firm|reminds?|alert|stake|completion|postpones?|approves?)\b|\b(LLP|P\.?C\.?|Esq)\b", re.I)
+DEAL_SOURCE_TIERS = ("SEC filing", "company press release", "newswire")
+
+
+def is_deal_event(headline, tier):
+    """True only for (a) a cash acquisition OFFER with a stated per-share price, or (b) a DEFINITIVE merger/buyout agreement,
+    from an SEC filing, a company release or a named newswire. Completed deals, law-firm 'investigations', stakes and rumours are not deals."""
+    h = headline or ""
+    if tier not in DEAL_SOURCE_TIERS or _NOT_A_DEAL.search(h) or not _DEAL_VERB.search(h):
+        return False
+    return bool(_PER_SHARE.search(h)) or bool(_DEFINITIVE.search(h))
+
+
+def entry_mode(total, rules, deal, named_event):
+    """How a bullish idea may be bought. 'normal' (>= buy_threshold), 'deal' (deal event >= deal_buy_threshold, normal sizing),
+    'reduced' (floor <= score < buy_threshold with a named event, small fixed size) or None (skip). Never below reduced_buy_floor."""
+    thr = rules["buy_threshold"]
+    if total >= thr:
+        return "normal"
+    if deal and total >= min(thr, rules["deal_buy_threshold"]):
+        return "deal"
+    if named_event and rules["reduced_buy_floor"] <= total < thr:
+        return "reduced"
+    return None
+
+
+def is_named_event(headline, source):
+    """A specific named event: not a routine analyst rating/price-target note (tier 3) and not a bare SEC item header (tier 2)."""
+    return catalyst_tier(headline, source) in (0, 1)
+
+
+def mode_position_pct(total, rules, mode):
+    if mode == "reduced":
+        return float(rules["reduced_buy_pct"])
+    if mode == "deal":
+        return position_pct(total, {**rules, "buy_threshold": rules["deal_buy_threshold"]})
+    return position_pct(total, rules)

@@ -162,7 +162,7 @@ def prefilter(conn, rules, now, notes):
     """Mark junk in code BEFORE any AI call. Returns candidate events ranked by trust x freshness."""
     lim = rules["freshness_limit_hours"]
     cands = []
-    for e in q(conn, """SELECT e.*, s.name AS source, s.trust_score FROM news_events e JOIN sources s ON s.id=e.source_id
+    for e in q(conn, """SELECT e.*, s.name AS source, s.trust_score, s.tier AS source_tier FROM news_events e JOIN sources s ON s.id=e.source_id
                         WHERE e.status='new' ORDER BY e.id DESC LIMIT 400"""):
         why = None
         if not e["ticker"]:
@@ -273,27 +273,38 @@ def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False, a
                 record_decision(conn, run_id, ev["id"], "skip", detail, total, a["confidence"], "Held stock; no sell needed. " + a["reason"], ev["url"], model, "n/a")
             continue
         # --- buy decision
-        skip = None
-        if a["direction"] != "bullish" or a["action"] != "buy":
+        skip, mode, tag = None, None, ""
+        deal = rubric.is_deal_event(ev["headline"], ev.get("source_tier"))
+        named = rubric.is_named_event(ev["headline"], ev["source"])
+        if a["direction"] != "bullish" or a["action"] == "sell":
             skip = f"AI says {a['action']} ({a['direction']}): {a['reason']}"
-        elif total < rules["buy_threshold"]:
-            skip = f"score {total} below the buy threshold {rules['buy_threshold']}: {a['reason']}"
-        elif a["confidence"] < need:
-            skip = f"AI confidence {a['confidence']:.2f} below the {need:.2f} needed for this source's trust: {a['reason']}"
+        else:
+            mode = rubric.entry_mode(total, rules, deal, named)
+            if mode is None:
+                skip = (f"AI says {a['action']} ({a['direction']}): {a['reason']}" if a["action"] != "buy"
+                        else f"score {total} below the buy threshold {rules['buy_threshold']}: {a['reason']}")
+            elif mode in ("normal", "deal") and a["action"] != "buy":
+                skip = f"AI says {a['action']} ({a['direction']}): {a['reason']}"
+            elif a["confidence"] < need:
+                skip = f"AI confidence {a['confidence']:.2f} below the {need:.2f} needed for this source's trust: {a['reason']}"
+        if mode == "deal":
+            tag = f"[Deal exception (owner-approved): score {total} is under {rules['buy_threshold']} but at least {rules['deal_buy_threshold']} for a deal event] "
+        elif mode == "reduced":
+            tag = f"[Reduced-size entry (owner-approved): score {total} is in the {rules['reduced_buy_floor']} to {rules['buy_threshold']} band, bought at {rules['reduced_buy_pct']}% of the portfolio] "
         if skip:
             record_decision(conn, run_id, ev["id"], "skip", detail, total, a["confidence"], skip, ev["url"], model, "n/a")
             continue
         acct = alpaca.account()
         equity, cash = float(acct["equity"]), float(acct["cash"])
         existing = sum(float(p["market_value"]) for p in alpaca.positions() if p["symbol"] == ev["ticker"])
-        qty, notional = size_buy(total, mc["price"], equity, cash, existing, rules)
-        order = {"side": "buy", "ticker": ev["ticker"], "notional": notional, "source_url": ev["url"], "reason": a["reason"], "age_hours": ev["age_hours"], "sector": a["sector"]}
+        qty, notional = size_buy(total, mc["price"], equity, cash, existing, rules, pct_override=rubric.mode_position_pct(total, rules, mode))
+        order = {"side": "buy", "ticker": ev["ticker"], "notional": notional, "source_url": ev["url"], "reason": tag + a["reason"], "age_hours": ev["age_hours"], "sector": a["sector"]}
         dd = max(0.0, (rules["starting_equity"] - equity) / rules["starting_equity"] * 100)
         gctx = {"base_url": alpaca.base, "rules": rules, "equity": equity, "cash": cash, "existing_value": existing, "open_tickers": set(held),
                 "market_open": clock["is_open"], "ai_killed": ai_state["killed"], "drawdown_pct": dd,
                 "buys_closed": buys_closed_reason(rules, today_et(clock), datetime.now(timezone.utc))}
         fails = gate_check(order, gctx) if qty > 0 else ["position size rounds to zero shares"]
-        did = record_decision(conn, run_id, ev["id"], "buy", detail, total, a["confidence"], a["reason"], ev["url"], model, "passed" if not fails else "rejected: " + "; ".join(fails))
+        did = record_decision(conn, run_id, ev["id"], "buy", detail, total, a["confidence"], tag + a["reason"], ev["url"], model, "passed" if not fails else "rejected: " + "; ".join(fails))
         if fails:
             notes.add(f"BUY REJECTED by gate {ev['ticker']}: {'; '.join(fails)}")
             reasons.append(f"gate rejected {ev['ticker']}")
@@ -308,7 +319,7 @@ def process_news(conn, alpaca, ai, rules, clock, run_id, notes, dry_run=False, a
         else:
             bought += 1
             held[ev["ticker"]] = res
-            notes.add(f"BUY {qty} {ev['ticker']} @ {res['entry_price']:.2f} (score {total}, {pct(total, rules)}% target)")
+            notes.add(f"BUY {qty} {ev['ticker']} @ {res['entry_price']:.2f} (score {total}, {rubric.mode_position_pct(total, rules, mode)}% target, {mode} entry)")
     notes.add(f"judged {judged}, bought {bought}")
     return bought
 
