@@ -1,4 +1,5 @@
 import { Card, Stat, Empty } from "@/components/ui";
+import Hero from "@/components/Hero";
 import { portfolio, trades, family } from "@/lib/data";
 import { money, pct, when, num } from "@/lib/db";
 
@@ -12,10 +13,9 @@ export default async function Family({ params }: { params: Promise<{ slug: strin
   const myValue = p.equity * share, myPnl = p.ret * share, myStart = p.start * share;
   return (
     <>
-      <h1>{f.fam.family_name}: your share of the portfolio</h1>
-      <p className="muted">This family holds {num(f.fam.share_pct).toFixed(2)}% of the pilot portfolio (assumed equal 1/{f.count} share per family; the case does not say). Paper money only.</p>
+      <Hero eyebrow={`For ${f.fam.family_name}'s point of contact`} title={`${f.fam.family_name}: your share`} lede={`This family holds ${num(f.fam.share_pct).toFixed(2)}% of the pilot portfolio (assumed equal 1/${f.count} share per family; the case does not say), so every gain or loss is shared in that proportion. Paper money only.`} />
       <div className="grid">
-        <Stat label="Your share of the value" value={money(myValue)} sub={`started at ${money(myStart)}`} />
+        <Stat feature label="Your share of the value" value={money(myValue)} sub={`started at ${money(myStart)}`} />
         <Stat label="Your profit or loss" value={`${money(myPnl)} (${pct(p.retPct)})`} tone={myPnl >= 0 ? "good" : "bad"} />
         <Stat label="Whole portfolio" value={money(p.equity)} sub={`updated ${when(p.updated)}`} />
       </div>

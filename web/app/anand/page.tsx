@@ -1,4 +1,5 @@
 import { Card, Stat } from "@/components/ui";
+import Hero from "@/components/Hero";
 import { portfolio, trades, openPositions, TARGET } from "@/lib/data";
 import { money, pct, when, num } from "@/lib/db";
 
@@ -21,10 +22,10 @@ export default async function Anand() {
     `${open.length} position(s) are open right now and each is sold within ${p.rules.hold_days ?? 3} trading days. The money is practice money; nothing here is investment advice.`;
   return (
     <>
-      <h1>Mr Anand: overall summary</h1>
+      <Hero eyebrow="For Mr Anand · Overall summary" title="How the pilot is doing" lede="Mon 14 Dec to Fri 18 Dec. $100,000 of pretend money at real US prices; every purchase is made because of a specific, linked news event." />
       <p style={{ fontSize: 17 }}>{summary}</p>
       <div className="grid">
-        <Stat label="Return" value={`${money(p.ret)}`} sub={pct(p.retPct)} tone={p.ret >= 0 ? "good" : "bad"} />
+        <Stat feature label="Return" value={`${money(p.ret)}`} sub={pct(p.retPct)} tone={p.ret >= 0 ? "good" : "bad"} />
         <Stat label="Portfolio value" value={money(p.equity)} sub={`updated ${when(p.updated)}`} />
         <Stat label="Win rate" value={winRate === null ? "n/a yet" : `${winRate.toFixed(0)}%`} sub={`${wins} of ${closed.length} completed`} />
         <Stat label="Completed trades" value={`${closed.length} / ${TARGET}`} />

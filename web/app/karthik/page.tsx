@@ -1,4 +1,6 @@
 import { Card, Stat, Meter, LineChart, Empty } from "@/components/ui";
+import Hero from "@/components/Hero";
+import Toc from "@/components/Toc";
 import { portfolio, trades, openPositions, trust, emails, ruleHistory, runs, aiCost, recentDecisions, TARGET } from "@/lib/data";
 import { money, pct, when, num } from "@/lib/db";
 
@@ -16,7 +18,7 @@ export default async function Karthik() {
 
   return (
     <>
-      <h1>Karthik: trades, reasons and cost</h1>
+      <Hero eyebrow="For Karthik · Investment desk" title="The full record" lede="Every trade, why it was made and the news behind it, what it cost to run each day, your emails and rule changes, and what the system learned." />
       <div className={"banner " + (lastRun?.ok === false ? "bad" : "")}>
         <b>Status:</b> last run <b>{lastRun ? lastRun.kind : "none yet"}</b> at {when(lastRun?.started_at)} {lastRun ? (lastRun.ok ? "(ok)" : "(FAILED: " + (lastRun.error || "see run history") + ")") : ""}.
         {" "}Last portfolio snapshot: {when(p.updated)}.
@@ -26,12 +28,24 @@ export default async function Karthik() {
       </div>
 
       <div className="grid">
-        <Stat label="Portfolio value" value={money(p.equity)} sub={`cash ${money(p.cash)}`} />
+        <Stat feature label="Portfolio value" value={money(p.equity)} sub={`cash ${money(p.cash)}`} />
         <Stat label="Return vs $100,000" value={`${money(p.ret)} (${pct(p.retPct)})`} tone={p.ret >= 0 ? "good" : "bad"} sub="do-nothing benchmark = $0" />
         <Stat label="Completed trades" value={`${closed.length} / ${TARGET}`} sub="quiet days allowed; buy bar 7.0, two owner-approved narrow exceptions" />
         <Stat label="Open positions" value={String(open.length)} sub={`cap ${p.rules.position_max_pct ?? 10}% per stock, sold within ${p.rules.hold_days ?? 3} trading days`} />
       </div>
 
+      <div className="withtoc">
+        <Toc items={[
+        { id: "portfolio-value-over-time", label: "Portfolio value" },
+        { id: "every-trade", label: "Every trade" },
+        { id: "open-positions", label: "Open positions" },
+        { id: "recent-decisions-including-skips", label: "Recent decisions" },
+        { id: "source-trust", label: "Source trust" },
+        { id: "daily-ai-cost", label: "Daily AI cost" },
+        { id: "emails-seen-and-what-was-done", label: "Emails and rules" },
+        { id: "run-history", label: "Run history" },
+      ]} />
+        <div className="sections">
       <Card title="Portfolio value over time"><LineChart points={points} base={p.start} /></Card>
 
       <Card title="Every trade" note="Reason, score parts and the news link behind each trade. Click the link to check it.">
@@ -103,6 +117,8 @@ export default async function Karthik() {
             <td className="small">{r.error ? <b className="bad">{r.error}</b> : null}<div className="muted">{String(r.notes || "").split("\n").slice(0, 3).join(" · ")}</div></td></tr>)}
         </tbody></table>
       </Card>
+        </div>
+      </div>
     </>
   );
 }

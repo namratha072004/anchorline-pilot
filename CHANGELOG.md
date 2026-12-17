@@ -112,3 +112,8 @@
 - How: `rules.py` (`deal_buy_threshold` 6.5, `reduced_buy_floor` 6.0, `reduced_buy_pct` 2.0; not email-changeable), `rubric.py` (`is_deal_event`, `entry_mode`, `is_named_event`, `mode_position_pct`), `trader.py` (decision uses the mode and tags the stored reason), `gate.py` (`size_buy` pct override; cap and cash checks unchanged), `evals/test_exceptions.py` (27 tests).
 - Also: the article-link filter now rejects sector/section pages such as finanznachrichten.de/nachrichten-branche/pharma.htm, which it used to accept.
 - Rejected: porting the look of another Vercel app (anchorline-pilot.vercel.app) was tried locally and dropped at the owner's request; nothing from it is in the repo.
+
+## 17 Dec 2026, dashboard design refresh (design only)
+- What: new look for all pages: navy header with brass accent, serif headings, mono labels, latest-decisions strip, a hero per audience with a market-open indicator and a 5-day pilot tracker, KPI cards (first one highlighted), section headings above their cards, an "On this page" list on /karthik. Light and dark themes both checked by screenshot; `?theme=light` or `?theme=dark` forces one.
+- Why: the owner asked for the look of another dashboard they supplied; only the design was taken, none of its numbers, text or features (see `design-refs/`).
+- How: `web/app/globals.css`, `layout.tsx`, `components/{Hero,Toc,NavLinks,Ticker,ui}.tsx`, page files. No data or trading logic changed.

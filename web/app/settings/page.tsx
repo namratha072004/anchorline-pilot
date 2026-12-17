@@ -1,4 +1,5 @@
 import { Card, Empty } from "@/components/ui";
+import Hero from "@/components/Hero";
 import { settings } from "@/lib/data";
 import { GROUPS, FIXED } from "@/lib/settings_meta";
 import { when } from "@/lib/db";
@@ -13,8 +14,7 @@ export default async function Settings() {
   const cur: any = Object.fromEntries(rows.map((r) => [r.key, r]));
   return (
     <>
-      <h1>Settings: the rules the system follows</h1>
-      <p className="muted">These are the live values the trading code reads on every run. They are shown here, not edited here: this dashboard has no login, so an edit box would let anyone change the pilot. To change a rule marked "email", send a plain email from squad_1@pg27.mesaschool.co to the system mailbox, for example "Please set the maximum position size per stock to 8%". The next run applies it (within about 20 minutes), replies, and the change shows up below and in the evening report. Out-of-range or unsafe requests are refused and reported.</p>
+      <Hero eyebrow="For the person responsible · Rules" title="Settings: the rules the system follows" lede={<>These are the live values the trading code reads on every run. They are shown here, not edited here: this dashboard has no login, so an edit box would let anyone change the pilot. To change a rule marked "email", send a plain email from squad_1@pg27.mesaschool.co to the system mailbox, for example "Please set the maximum position size per stock to 8%". The next run applies it (within about 20 minutes), replies, and the change shows up below and in the evening report. Out-of-range or unsafe requests are refused and reported.</>} />
       {GROUPS.map((g) => (
         <Card key={g.title} title={g.title}>
           <table><thead><tr><th>Rule</th><th>Now</th><th>Default</th><th>Email may set</th><th>Last changed</th></tr></thead><tbody>

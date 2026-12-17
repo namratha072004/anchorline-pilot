@@ -1,18 +1,21 @@
 import React from "react";
 
+export const slug = (t?: string) => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Heading and one-line description sit above the card box (reads like a report section); `id` feeds the "On this page" list.
 export function Card({ title, children, note }: { title?: string; children: React.ReactNode; note?: string }) {
   return (
-    <section className="card">
+    <section className="sec" id={slug(title) || undefined}>
       {title && <h2>{title}</h2>}
-      {note && <p className="muted small">{note}</p>}
-      {children}
+      {note && <p className="muted small secnote">{note}</p>}
+      <div className="card">{children}</div>
     </section>
   );
 }
 
-export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "good" | "bad" }) {
+export function Stat({ label, value, sub, tone, feature }: { label: string; value: string; sub?: string; tone?: "good" | "bad"; feature?: boolean }) {
   return (
-    <div className="stat">
+    <div className={"stat" + (feature ? " feature" : "")}>
       <div className="muted small">{label}</div>
       <div className={"big " + (tone || "")}>{value}</div>
       {sub && <div className="muted small">{sub}</div>}
